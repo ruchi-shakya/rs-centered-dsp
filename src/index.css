@@ -1,0 +1,359 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  color: #0f172a;
+  background: #f4f7fb;
+  font-family: "IBM Plex Sans", Inter, "Geist Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --font-family-ui: "IBM Plex Sans", Inter, "Geist Sans", "Segoe UI", system-ui, sans-serif;
+  --font-size-main-label: 16px;
+  --font-size-input: 14px;
+  --font-size-placeholder: 13.5px;
+  --font-size-subtext: 13.5px;
+}
+
+:root[data-theme="classic"] {
+  --theme-primary-50: #eff6ff;
+  --theme-primary-200: #bfdbfe;
+  --theme-primary-600: #2563eb;
+  --theme-primary-700: #1d4ed8;
+  --theme-page-top: rgba(29, 78, 216, 0.04);
+  --theme-btn-gradient: linear-gradient(135deg, #0066cc 0%, #1e40af 100%);
+  --theme-sidebar-bg: #ffffff;
+  --theme-sidebar-border: #e2e8f0;
+  --theme-sidebar-logo-mark: #1d4ed8;
+  --theme-sidebar-active-bg: #f2f6ff;
+  --theme-sidebar-active-text: #1d4ed8;
+  --theme-sidebar-hover-bg: #f8fbff;
+  --theme-login-hero: linear-gradient(150deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+}
+
+:root[data-theme="mint"] {
+  --theme-primary-50: #ecfeff;
+  --theme-primary-200: #a7f3d0;
+  --theme-primary-600: #0f766e;
+  --theme-primary-700: #0d9488;
+  --theme-page-top: rgba(13, 148, 136, 0.06);
+  --theme-btn-gradient: linear-gradient(135deg, #0ea5a4 0%, #0f766e 100%);
+  --theme-sidebar-bg: #f8fffc;
+  --theme-sidebar-border: #d1fae5;
+  --theme-sidebar-logo-mark: #0f766e;
+  --theme-sidebar-active-bg: #ecfdf5;
+  --theme-sidebar-active-text: #0f766e;
+  --theme-sidebar-hover-bg: #f0fdf9;
+  --theme-login-hero: linear-gradient(150deg, #0b3b39 0%, #0f766e 55%, #14b8a6 100%);
+}
+
+:root[data-theme="royal"] {
+  --theme-primary-50: #eef2ff;
+  --theme-primary-200: #c7d2fe;
+  --theme-primary-600: #4f46e5;
+  --theme-primary-700: #4338ca;
+  --theme-page-top: rgba(79, 70, 229, 0.06);
+  --theme-btn-gradient: linear-gradient(135deg, #5b4cf0 0%, #7c3aed 100%);
+  --theme-sidebar-bg: #fbfbff;
+  --theme-sidebar-border: #ddd6fe;
+  --theme-sidebar-logo-mark: #5b4cf0;
+  --theme-sidebar-active-bg: #f5f3ff;
+  --theme-sidebar-active-text: #5b4cf0;
+  --theme-sidebar-hover-bg: #f8f6ff;
+  --theme-login-hero: linear-gradient(150deg, #1f1a42 0%, #4338ca 50%, #7c3aed 100%);
+}
+
+:root[data-theme="sunset"] {
+  --theme-primary-50: #fff7ed;
+  --theme-primary-200: #fed7aa;
+  --theme-primary-600: #ea580c;
+  --theme-primary-700: #c2410c;
+  --theme-page-top: rgba(234, 88, 12, 0.05);
+  --theme-btn-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  --theme-sidebar-bg: #fffdfa;
+  --theme-sidebar-border: #ffedd5;
+  --theme-sidebar-logo-mark: #ea580c;
+  --theme-sidebar-active-bg: #fff7ed;
+  --theme-sidebar-active-text: #c2410c;
+  --theme-sidebar-hover-bg: #fffaf2;
+  --theme-login-hero: linear-gradient(150deg, #4c1d07 0%, #c2410c 55%, #f97316 100%);
+}
+
+:root[data-theme="darkSlate"] {
+  --theme-primary-50: #0f172a;
+  --theme-primary-200: #334155;
+  --theme-primary-600: #60a5fa;
+  --theme-primary-700: #93c5fd;
+  --theme-page-top: rgba(59, 130, 246, 0.12);
+  --theme-btn-gradient: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+  --theme-sidebar-bg: #0b1220;
+  --theme-sidebar-border: #1e293b;
+  --theme-sidebar-logo-mark: #60a5fa;
+  --theme-sidebar-active-bg: #172033;
+  --theme-sidebar-active-text: #93c5fd;
+  --theme-sidebar-hover-bg: #121a2b;
+  --theme-login-hero: linear-gradient(150deg, #020617 0%, #0f172a 55%, #1e293b 100%);
+}
+
+:root[data-theme="darkRoyal"] {
+  --theme-primary-50: #1e1b4b;
+  --theme-primary-200: #3730a3;
+  --theme-primary-600: #a78bfa;
+  --theme-primary-700: #c4b5fd;
+  --theme-page-top: rgba(139, 92, 246, 0.13);
+  --theme-btn-gradient: linear-gradient(135deg, #4c1d95 0%, #312e81 100%);
+  --theme-sidebar-bg: #120f35;
+  --theme-sidebar-border: #312e81;
+  --theme-sidebar-logo-mark: #a78bfa;
+  --theme-sidebar-active-bg: #241a64;
+  --theme-sidebar-active-text: #c4b5fd;
+  --theme-sidebar-hover-bg: #1c1650;
+  --theme-login-hero: linear-gradient(150deg, #0f0a2b 0%, #312e81 55%, #5b21b6 100%);
+}
+
+:root[data-theme="darkEmerald"] {
+  --theme-primary-50: #022c22;
+  --theme-primary-200: #065f46;
+  --theme-primary-600: #34d399;
+  --theme-primary-700: #6ee7b7;
+  --theme-page-top: rgba(16, 185, 129, 0.12);
+  --theme-btn-gradient: linear-gradient(135deg, #065f46 0%, #064e3b 100%);
+  --theme-sidebar-bg: #052e2b;
+  --theme-sidebar-border: #0f5132;
+  --theme-sidebar-logo-mark: #34d399;
+  --theme-sidebar-active-bg: #0c3e36;
+  --theme-sidebar-active-text: #6ee7b7;
+  --theme-sidebar-hover-bg: #0a3731;
+  --theme-login-hero: linear-gradient(150deg, #022c22 0%, #064e3b 55%, #065f46 100%);
+}
+
+:root[data-theme="darkRoyalSapphire"] {
+  --theme-primary-50: #0a1a3a;
+  --theme-primary-200: #1f3b7a;
+  --theme-primary-600: #4f8dff;
+  --theme-primary-700: #7ab0ff;
+  --theme-page-top: rgba(79, 141, 255, 0.14);
+  --theme-btn-gradient: linear-gradient(135deg, #1146a6 0%, #1d4ed8 65%, #0ea5a4 100%);
+  --theme-sidebar-bg: #081632;
+  --theme-sidebar-border: #1e3a8a;
+  --theme-sidebar-logo-mark: #4f8dff;
+  --theme-sidebar-active-bg: #10254f;
+  --theme-sidebar-active-text: #a7c8ff;
+  --theme-sidebar-hover-bg: #0d2148;
+  --theme-login-hero: linear-gradient(150deg, #061024 0%, #12326f 50%, #0f766e 100%);
+}
+
+:root[data-theme="darkSlate"] .theme-sidebar .text-\[\#98a2b3\],
+:root[data-theme="darkRoyal"] .theme-sidebar .text-\[\#98a2b3\],
+:root[data-theme="darkEmerald"] .theme-sidebar .text-\[\#98a2b3\],
+:root[data-theme="darkRoyalSapphire"] .theme-sidebar .text-\[\#98a2b3\] {
+  color: #cbd5e1 !important;
+}
+
+:root[data-theme="darkSlate"] .theme-sidebar-idle,
+:root[data-theme="darkRoyal"] .theme-sidebar-idle,
+:root[data-theme="darkEmerald"] .theme-sidebar-idle,
+:root[data-theme="darkRoyalSapphire"] .theme-sidebar-idle {
+  color: #e2e8f0 !important;
+}
+
+:root[data-theme="darkSlate"] .theme-sidebar-idle svg,
+:root[data-theme="darkRoyal"] .theme-sidebar-idle svg,
+:root[data-theme="darkEmerald"] .theme-sidebar-idle svg,
+:root[data-theme="darkRoyalSapphire"] .theme-sidebar-idle svg {
+  color: #e2e8f0 !important;
+}
+
+:root[data-theme="darkSlate"] .theme-sidebar-active,
+:root[data-theme="darkRoyal"] .theme-sidebar-active,
+:root[data-theme="darkEmerald"] .theme-sidebar-active,
+:root[data-theme="darkRoyalSapphire"] .theme-sidebar-active {
+  color: #ffffff !important;
+}
+
+:root[data-theme="darkSlate"] .theme-sidebar-brand,
+:root[data-theme="darkRoyal"] .theme-sidebar-brand,
+:root[data-theme="darkEmerald"] .theme-sidebar-brand,
+:root[data-theme="darkRoyalSapphire"] .theme-sidebar-brand {
+  background: #ffffff !important;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at top right, var(--theme-page-top, rgba(29, 78, 216, 0.04)), transparent 30%),
+    linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+}
+
+@keyframes breadcrumb-nudge {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-1px) scale(1.015);
+  }
+  60% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.breadcrumb-hint {
+  animation: breadcrumb-nudge 2.8s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+.breadcrumb-parent {
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #111827;
+}
+
+.breadcrumb-active {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #0066cc 0%, #1e40af 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.breadcrumb-hint:hover,
+.breadcrumb-hint:focus-visible {
+  animation-play-state: paused;
+  transform: translateY(-1px) scale(1.05);
+  cursor: pointer;
+  filter: saturate(1.1) brightness(0.96);
+}
+
+/* Strict typography map (global) */
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-family-ui);
+}
+
+label {
+  font-size: var(--font-size-main-label);
+}
+
+/* Force form labels to stay above placeholder size even when utility classes are present */
+label > span:first-child,
+label > div:first-child {
+  font-size: var(--font-size-main-label) !important;
+}
+
+input,
+select,
+textarea {
+  font-size: var(--font-size-input) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-size: var(--font-size-placeholder) !important;
+}
+
+/* Keep dropdown list option typography aligned with control text */
+option {
+  font-size: var(--font-size-input);
+}
+
+/* Listing/supportive subtext sizing */
+.text-xs,
+small {
+  font-size: var(--font-size-subtext) !important;
+}
+
+:root[data-theme] .bg-blue-600 {
+  background-color: var(--theme-primary-600) !important;
+}
+
+:root[data-theme] .theme-btn-primary {
+  background: var(--theme-btn-gradient) !important;
+}
+
+:root[data-theme] .hover\:bg-blue-700:hover {
+  background-color: var(--theme-primary-700) !important;
+}
+
+:root[data-theme] .text-blue-600 {
+  color: var(--theme-primary-600) !important;
+}
+
+:root[data-theme] .text-blue-700 {
+  color: var(--theme-primary-700) !important;
+}
+
+:root[data-theme] .border-blue-200 {
+  border-color: var(--theme-primary-200) !important;
+}
+
+:root[data-theme] .bg-blue-50 {
+  background-color: var(--theme-primary-50) !important;
+}
+
+:root[data-theme] .theme-sidebar {
+  background: var(--theme-sidebar-bg) !important;
+  border-color: var(--theme-sidebar-border) !important;
+}
+
+:root[data-theme] .theme-sidebar-logo {
+  border-color: var(--theme-sidebar-border) !important;
+}
+
+:root[data-theme] .theme-sidebar-logo-mark {
+  background: var(--theme-sidebar-logo-mark) !important;
+}
+
+:root[data-theme] .theme-sidebar-active {
+  background: var(--theme-sidebar-active-bg) !important;
+  color: var(--theme-sidebar-active-text) !important;
+  border-color: var(--theme-sidebar-border) !important;
+}
+
+:root[data-theme] .theme-sidebar-idle:hover {
+  background: var(--theme-sidebar-hover-bg) !important;
+}
+
+:root[data-theme] .theme-login-hero {
+  background: var(--theme-login-hero) !important;
+}
+
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

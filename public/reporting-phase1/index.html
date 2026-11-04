@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apptomizer DSP — Analytics Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#013db9; --primary-dark:#012c85; --primary-light:#e8eefc;
+    --accent:#00c896; --accent-dark:#009e78;
+    --bg:#f4f6fa; --card:#ffffff; --border:#e3e7ee; --border-strong:#d3d9e3;
+    --text:#141a2e; --text-muted:#68708a; --text-faint:#9aa1b5;
+    --red:#dc2626; --red-bg:#fdecec; --red-border:#f6c6c6;
+    --amber:#b45309; --amber-bg:#fef3e2; --amber-border:#f5d9a8;
+    --green:#0f9d63; --green-bg:#e6f9f0; --green-border:#b9ecd4;
+    --soft-blue-bg:#eef4ff; --soft-blue-border:#b8c9f5; --soft-blue-text:#2d5fe8; --soft-blue-text-hover:#1f4fdb;
+    --shadow-sm:0 1px 2px rgba(20,26,46,.05);
+    --shadow-md:0 4px 16px rgba(20,26,46,.08);
+    --shadow-lg:0 16px 40px rgba(15,23,42,.16);
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Inter',system-ui,sans-serif;background:#fff;color:var(--text);-webkit-font-smoothing:antialiased;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  .page{max-width:1440px;margin:0 auto;padding:28px 24px 24px;}
+  .page-header{margin-bottom:16px;}
+  .page-header h1{font-size:24px;font-weight:800;color:var(--primary-dark);margin:0 0 4px;letter-spacing:-.2px;}
+  .page-header p{margin:0;font-size:13.5px;color:var(--text-muted);}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:18px;overflow:visible;}
+  .card:last-of-type{margin-bottom:0;}
+  .card-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+  .card-title{font-size:14.5px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;margin:0;}
+  .card-title svg{color:var(--primary);}
+  .card-body{padding:18px;display:flex;flex-direction:column;gap:18px;}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--border-strong);background:#fff;color:var(--text);cursor:pointer;transition:.15s ease;white-space:nowrap;}
+  .btn:hover{background:#f7f8fb;border-color:var(--text-faint);}
+  .btn-primary{background:linear-gradient(135deg,var(--primary) 0%, var(--primary-dark) 100%);color:#fff;border:none;box-shadow:0 4px 14px rgba(1,61,185,.3);}
+  .btn-primary:hover{background:linear-gradient(135deg,var(--primary) 0%, var(--primary-dark) 100%);color:#fff;filter:brightness(1.08);}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;filter:none;}
+  .btn svg{width:13px;height:13px;flex:none;}
+
+  /* highlighted Show/Hide Filters toggle */
+  .btn-toggle-filters{
+    font-size:13.5px;font-weight:800;padding:9px 16px;border-radius:10px;
+    background:var(--primary-light);color:var(--primary-dark);border:1px solid var(--soft-blue-border);
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;transition:.15s ease;
+  }
+  .btn-toggle-filters:hover{background:#d9e5fb;border-color:#93b4fb;}
+  .btn-toggle-filters svg{width:14px;height:14px;}
+
+  .btn-soft{height:38px;min-width:130px;padding:0 16px;border-radius:11px;background:var(--soft-blue-bg);border:1px solid var(--soft-blue-border);color:var(--soft-blue-text);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.8) inset;transition:.15s ease;}
+  .btn-soft:hover{border-color:#9fb7f2;background:#e7efff;color:var(--soft-blue-text-hover);}
+  .btn-green{height:38px;min-width:130px;padding:0 16px;border-radius:11px;background:var(--green-bg);border:1px solid var(--green-border);color:#047a52;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:.15s ease;}
+  .btn-green:hover{border-color:var(--green);background:#d4f4e8;}
+
+  label.field-label{display:block;font-size:12.5px;font-weight:600;color:#3c445c;margin-bottom:6px;}
+  .section-label{font-size:13.5px;font-weight:700;color:var(--text);margin:0;}
+  .section-hint{font-size:12px;color:var(--text-faint);margin:2px 0 0;}
+
+  /* ===== Date range trigger + portal panel ===== */
+  .dd-wrap{position:relative;}
+  .date-trigger{height:38px;width:100%;max-width:420px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--border-strong);border-radius:9px;background:#fff;cursor:pointer;font-size:13px;}
+  .date-trigger.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+  .date-trigger .left{display:flex;align-items:center;gap:8px;color:var(--text);}
+  .date-trigger .left svg{color:var(--text-faint);}
+  .date-trigger .preset-label{color:var(--text-muted);}
+  .date-trigger .range-label{font-weight:600;}
+  .date-panel{width:720px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);display:none;overflow:hidden;}
+  .date-panel.show{display:flex;}
+  .date-presets{width:150px;background:#f8f9fc;border-right:1px solid var(--border);padding:10px;flex:none;max-height:420px;overflow-y:auto;}
+  .date-presets button{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 9px;border-radius:7px;font-size:12.5px;color:#3c445c;cursor:pointer;font-family:inherit;}
+  .date-presets button:hover{background:var(--primary-light);color:var(--primary-dark);}
+  .date-presets button.active{background:var(--primary-light);color:var(--primary-dark);font-weight:700;}
+  .date-fields{padding:16px;flex:1;min-width:0;}
+  .date-fields .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .date-fields input[type=date]{width:100%;padding:8px 9px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-family:inherit;}
+  .date-fields .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;}
+
+  /* ===== filter grid ===== */
+  .filters-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:1000px){.filters-grid{grid-template-columns:repeat(2,1fr);}}
+  .groupby-selected{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .groupby-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:999px;background:var(--primary-light);color:var(--primary-dark);font-size:12px;font-weight:700;cursor:grab;user-select:none;}
+  .groupby-chip.dragging{opacity:.55;cursor:grabbing;}
+  .groupby-chip .drag-handle{display:inline-flex;align-items:center;justify-content:center;color:inherit;opacity:.7}
+  .groupby-chip .remove-chip{border:0;background:#fff;padding:0;width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--primary-dark);box-shadow:0 0 0 1px var(--border) inset;}
+  .groupby-chip .remove-chip:hover{background:var(--primary);color:#fff;box-shadow:none;}
+  .groupby-add{margin-top:12px;position:relative;}
+
+  .ms-wrap{position:relative;}
+  .ms-trigger{height:38px;width:100%;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border-strong);border-radius:10px;background:#fff;cursor:pointer;font-size:13px;color:var(--text);}
+  .ms-trigger:hover{background:#f8f9fb;}
+  .ms-trigger.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+  .ms-trigger svg{width:14px;height:14px;color:var(--text-faint);flex:none;}
+  .ms-trigger .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3c445c;}
+  .ms-panel{position:absolute;top:calc(100% + 5px);left:0;z-index:55;width:100%;min-width:260px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);display:none;flex-direction:column;overflow:hidden;}
+  .ms-panel.show{display:flex;}
+  .ms-search{border-bottom:1px solid var(--border);padding:8px 10px;}
+  .ms-search input{width:100%;border:none;outline:none;font-size:12.5px;font-family:inherit;}
+  .ms-list{max-height:260px;overflow-y:auto;padding:7px;}
+  .ms-toprow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;}
+  .ms-toprow button{border:1px solid var(--border-strong);background:#fff;border-radius:9px;padding:7px 9px;font-size:12px;font-weight:600;color:#3c445c;cursor:pointer;font-family:inherit;text-align:left;display:flex;align-items:center;justify-content:space-between;}
+  .ms-toprow button.active{border-color:#93b4fb;background:var(--primary-light);color:var(--primary-dark);}
+  .ms-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:12.5px;color:#3c445c;}
+  .ms-item:hover{background:var(--primary-light);color:var(--primary-dark);}
+  .ms-item input{accent-color:var(--primary);width:13px;height:13px;flex:none;}
+  .ms-empty{padding:10px;font-size:12px;color:var(--text-faint);text-align:center;}
+
+  .ss-trigger{height:38px;width:100%;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border-strong);border-radius:10px;background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:var(--text);}
+  .ss-trigger.open{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+  .ss-trigger svg{width:14px;height:14px;color:var(--text-faint);flex:none;}
+
+  /* ===== group by ===== */
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:var(--primary-light);border:1px solid #c7d7fb;border-radius:999px;font-size:12px;font-weight:600;color:var(--primary-dark);}
+  .pill button{display:flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:none;background:rgba(1,61,185,.12);cursor:pointer;color:var(--primary-dark);padding:0;}
+  .pill button:hover{background:rgba(1,61,185,.25);}
+  .pill button svg{width:9px;height:9px;}
+  .add-dim-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#fff;border:1px dashed var(--border-strong);border-radius:999px;font-size:12px;font-weight:600;color:var(--text-faint);cursor:pointer;}
+  .add-dim-btn:hover{color:var(--primary-dark);border-color:var(--primary);background:var(--primary-light);}
+  .add-dim-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:55;width:190px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);display:none;padding:5px;}
+  .add-dim-panel.show{display:block;}
+  .add-dim-panel .opt{padding:7px 9px;border-radius:6px;font-size:12.5px;cursor:pointer;color:#3c445c;}
+  .add-dim-panel .opt:hover{background:var(--primary-light);color:var(--primary-dark);}
+
+  .actions-row{display:flex;justify-content:flex-end;gap:8px;padding-top:14px;border-top:1px solid var(--border);}
+
+  .active-filters{padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--border);cursor:pointer;}
+  .active-filters:hover .badge{border-color:#c9d7f7;background:#eef4ff;transform:translateY(-1px);}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--border-strong);background:#f4f6fa;color:#3c445c;transition:background .18s ease,border-color .18s ease,transform .18s ease;}
+  .badge b{font-weight:700;color:var(--text);}
+
+  /* ===== results header ===== */
+  .results-head{display:flex;align-items:flex-start;justify-content:space-between;padding:16px 18px;flex-wrap:wrap;gap:10px;}
+  .results-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);}
+  .results-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:none;}
+
+  .dd2-wrap{position:relative;}
+  .dd2-panel{width:220px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);padding:12px;display:none;}
+  .dd2-panel.show{display:block;}
+  .dd2-panel.wide{width:620px;max-width:94vw;}
+
+  .metric-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .metric-cols + .metric-cols{margin-top:16px;}
+  @media(max-width:640px){.metric-cols{grid-template-columns:1fr;}}
+  .metric-col{min-width:0;}
+  .metric-col-wide{grid-column:1 / -1;}
+  .metric-group-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  .metric-group-title-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;}
+  .metric-group-title-chip.campaign{background:#e8eefc;color:#013db9;border:1px solid #b8c9f5;}
+  .metric-group-title-chip.performance{background:#e3faf3;color:#009e78;border:1px solid #9fe6c8;}
+  .metric-group-title-chip.videoaudio{background:#f3ebff;color:#6d28d9;border:1px solid #d6c1ff;}
+  .metric-group-actions{display:flex;gap:6px;}
+  .metric-group-actions button{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;border:1px solid var(--border-strong);background:#fff;color:#3c445c;cursor:pointer;font-family:inherit;}
+  .metric-group-actions button:hover{background:#f4f6fa;}
+  .metric-search{margin-bottom:8px;}
+  .metric-search input{width:100%;height:32px;border:1px solid var(--border-strong);border-radius:8px;padding:0 10px;font-size:12px;font-family:inherit;outline:none;}
+  .metric-search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+  .metric-grid{display:grid;gap:6px;max-height:240px;overflow-y:auto;padding-right:2px;}
+  .metric-opt{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border);background:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;cursor:pointer;color:#3c445c;text-align:left;}
+  .metric-opt:hover{background:#f8f9fc;}
+  .metric-opt.checked{border-color:#93b4fb;background:var(--primary-light);color:var(--primary-dark);}
+  .metric-opt input{accent-color:var(--primary);width:13px;height:13px;pointer-events:none;}
+
+  .dl-opt{display:flex;align-items:center;gap:9px;width:100%;border:none;background:none;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;text-align:left;}
+  .dl-opt:hover{background:#f8f9fc;}
+  .dl-opt.csv{color:#3c445c;}
+  .dl-opt.xlsx{color:#0f9d63;}
+  .dl-opt.pdf{color:#dc2626;}
+
+  /* schedule panel */
+  .schedule-panel{margin:0 18px 16px;border:1px solid var(--border);border-radius:14px;background:#f8f9fc;padding:16px;}
+  .schedule-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  @media(max-width:1000px){.schedule-grid{grid-template-columns:repeat(2,1fr);}}
+  .schedule-grid select, .schedule-email input{height:38px;width:100%;border:1px solid var(--border-strong);border-radius:9px;background:#fff;padding:0 10px;font-size:12.5px;font-family:inherit;color:#3c445c;}
+  .schedule-email{margin-top:12px;}
+  .schedule-foot{display:flex;justify-content:flex-end;margin-top:14px;}
+
+  /* ===== table ===== */
+  .freeze-hint{padding:8px 18px;font-size:11.5px;font-weight:600;color:var(--primary-dark);background:var(--primary-light);border-top:1px solid var(--border);display:none;}
+  .table-scroll{overflow-x:auto;border-top:1px solid var(--border);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead tr{background:#f8f9fc;}
+  th{text-align:left;font-weight:700;color:#3c445c;font-size:10.7px;letter-spacing:.4px;padding:11px 16px;white-space:nowrap;border-bottom:1px solid var(--border);text-transform:uppercase;}
+  td{padding:12px 16px;border-bottom:1px solid #eef0f5;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);}
+  td:first-child{font-family:'Inter',sans-serif;font-weight:600;color:var(--text);}
+  tbody tr:hover{background:var(--primary-light);}
+  .empty-row td{text-align:center;padding:44px 20px;color:var(--text-faint);font-size:13px;font-family:'Inter',sans-serif;}
+  .frozen-col{position:sticky;background:#fff;}
+  thead th.frozen-col{background:#f8f9fc;}
+  tbody tr:hover .frozen-col{background:var(--primary-light);}
+  .frozen-last{box-shadow:5px 0 10px -6px rgba(20,26,46,.28);}
+  .report-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-top:1px solid var(--border);background:#fff;}
+  .report-pagination .count{font-size:12.5px;color:var(--text-muted);font-weight:500;}
+  .report-pagination-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .report-page-btn{height:32px;min-width:32px;padding:0 10px;border-radius:10px;border:1px solid var(--border-strong);background:#fff;color:var(--text);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s ease;}
+  .report-page-btn:hover:not(:disabled){background:#f7f8fb;border-color:var(--text-faint);}
+  .report-page-btn:disabled{opacity:.45;cursor:not-allowed;}
+  .report-page-btn.active{background:var(--primary-light);border-color:#b8c9f5;color:var(--primary-dark);}
+  .report-page-indicator{font-size:12.5px;font-weight:600;color:var(--text-muted);min-width:62px;text-align:center;}
+
+  /* ===== modal ===== */
+  .overlay{position:fixed;inset:0;background:rgba(15,20,38,.5);display:none;align-items:center;justify-content:center;z-index:9999;}
+  .overlay.show{display:flex;}
+  .modal{background:#fff;border-radius:14px;width:420px;max-width:92vw;box-shadow:var(--shadow-lg);overflow:hidden;margin-top:-36px;}
+  .modal-head{padding:18px 20px 0;}
+  .modal-head h3{margin:0;font-size:16px;font-weight:800;color:var(--text);}
+  .modal-body{padding:14px 20px 4px;}
+  .modal-body p{margin:0;font-size:13px;line-height:1.55;color:var(--text-muted);}
+  .modal-foot{display:flex;gap:10px;padding:18px 20px;}
+  .modal-foot .btn{flex:1;justify-content:center;}
+
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-thumb{background:#d3d9e3;border-radius:6px;}
+  ::-webkit-scrollbar-thumb:hover{background:#b9c1d1;}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Analytics Dashboard</h1>
+    <p>Configure your report parameters and analyze performance data</p>
+  </div>
+
+  <!-- Report Configuration -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Report Configuration
+      </h2>
+      <button class="btn-toggle-filters" id="toggleFiltersBtn">
+        <svg id="toggleFiltersIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+        <span id="toggleFiltersLabel">Hide Filters</span>
+      </button>
+    </div>
+
+    <div class="card-body" id="configBody">
+      <div>
+        <label class="field-label">Report Duration</label>
+        <div class="dd-wrap" id="dateWrap">
+          <button class="date-trigger" id="dateTrigger">
+            <span class="left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span class="preset-label" id="datePresetLabel"></span>
+              <span class="range-label" id="dateRangeLabel"></span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="date-panel" id="datePanel">
+            <div class="date-presets" id="datePresets"></div>
+            <div class="date-fields">
+              <div class="row2">
+                <div><label class="field-label">From</label><input type="date" id="fromDate"></div>
+                <div><label class="field-label">To</label><input type="date" id="toDate"></div>
+              </div>
+              <div class="foot">
+                <button class="btn" id="dateCancelBtn">Cancel</button>
+                <button class="btn btn-primary" id="dateApplyBtn">Apply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="section-label" style="display:block;margin-bottom:10px;">Report Filters</label>
+        <div class="filters-grid">
+          <div><label class="field-label">Advertiser</label><div id="ms-advertiser"></div></div>
+          <div><label class="field-label">Insertion Order</label><div id="ms-io"></div></div>
+          <div><label class="field-label">Campaign</label><div id="ms-campaign"></div></div>
+        </div>
+      </div>
+
+      <div>
+        <p class="section-label">Group by</p>
+        <p class="section-hint">Select one or more dimensions to group your report.</p>
+        <div class="groupby-selected" id="groupBySelected"></div>
+        <div class="groupby-add">
+          <button class="add-dim-btn" id="addDimBtn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add dimension</button>
+          <div class="add-dim-panel" id="addDimPanel"></div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn" id="clearAllBtn">Clear All</button>
+        <button class="btn btn-primary" id="generateBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Generate Report
+        </button>
+      </div>
+    </div>
+
+    <div class="active-filters" id="activeFiltersRow" style="display:none;"></div>
+  </div>
+
+  <!-- Report Results -->
+  <div class="card">
+    <div class="results-head">
+      <div><div class="results-eyebrow">Report Result</div></div>
+      <div class="results-actions">
+        <div class="dd2-wrap" id="metricsWrap">
+          <button class="btn-soft" id="metricsBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            Metrics
+          </button>
+          <div class="dd2-panel wide" id="metricsPanel"></div>
+        </div>
+
+        <div class="dd2-wrap" id="downloadWrap">
+          <button class="btn-soft" id="downloadBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </button>
+          <div class="dd2-panel" id="downloadPanel"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="freeze-hint" id="freezeHint">First 5 metric columns are pinned — scroll right within the table to see the rest.</div>
+
+    <div class="table-scroll">
+      <table id="reportTable">
+        <thead><tr id="tableHeadRow"></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="report-pagination" id="reportPagination">
+      <div class="count" id="reportPaginationCount"></div>
+      <div class="report-pagination-controls">
+        <button class="report-page-btn" id="reportPrevBtn">Prev</button>
+        <div class="report-page-indicator" id="reportPageIndicator"></div>
+        <button class="report-page-btn" id="reportNextBtn">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3>No Grouping Selected</h3></div>
+    <div class="modal-body"><p>You haven't selected any group-by columns. The report will be generated as a flat summary without breakdowns. Do you want to continue?</p></div>
+    <div class="modal-foot">
+      <button class="btn" id="modalGoBack">Go Back</button>
+      <button class="btn btn-primary" id="modalContinue">Yes, Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================= DATA (filters) ============================= */
+const REPORTING_PHASE1_DATA_STORAGE_KEY = "dsp_reporting_phase1_source_data_v1";
+function readExternalReportingData(){
+  try{
+    const raw = localStorage.getItem(REPORTING_PHASE1_DATA_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    return parsed;
+  }catch{
+    return null;
+  }
+}
+
+const externalReportingData = readExternalReportingData();
+let mockData = externalReportingData && Array.isArray(externalReportingData.publishers) && Array.isArray(externalReportingData.sites) && Array.isArray(externalReportingData.placements)
+  ? externalReportingData
+  : {
+  publishers: [
+    { id: "pub1", name: "Pubsmart.ai" }, { id: "pub2", name: "PepperFry" }, { id: "pub3", name: "Trophee" },
+    { id: "pub4", name: "Intellectscoop SSP" }, { id: "pub5", name: "MediaTech Solutions" }, { id: "pub6", name: "AdVantage Network" },
+    { id: "pub7", name: "GameZone Media" }, { id: "pub8", name: "NewsHub Digital" }, { id: "pub9", name: "ShopSmart Publishers" },
+    { id: "pub10", name: "TechReview Network" },
+  ],
+  sites: [
+    { id: "site1", name: "Pubsmart Mobile App", publisherId: "pub1" }, { id: "site2", name: "Pubsmart Website", publisherId: "pub1" },
+    { id: "site3", name: "PepperFry Shopping App", publisherId: "pub2" }, { id: "site4", name: "PepperFry Web Portal", publisherId: "pub2" },
+    { id: "site5", name: "Trophee Gaming App", publisherId: "pub3" }, { id: "site6", name: "Intellectscoop Platform", publisherId: "pub4" },
+    { id: "site7", name: "MediaTech News Portal", publisherId: "pub5" }, { id: "site8", name: "MediaTech Mobile News", publisherId: "pub5" },
+    { id: "site9", name: "AdVantage Shopping", publisherId: "pub6" }, { id: "site10", name: "AdVantage Gaming Hub", publisherId: "pub6" },
+    { id: "site11", name: "GameZone Racing App", publisherId: "pub7" }, { id: "site12", name: "GameZone Web Portal", publisherId: "pub7" },
+    { id: "site13", name: "NewsHub Mobile", publisherId: "pub8" }, { id: "site14", name: "NewsHub Website", publisherId: "pub8" },
+    { id: "site15", name: "ShopSmart App", publisherId: "pub9" }, { id: "site16", name: "TechReview Portal", publisherId: "pub10" },
+  ],
+  placements: [
+    { id: "place1", name: "Home Banner", siteId: "site1", publisherId: "pub1" }, { id: "place2", name: "Article Interstitial", siteId: "site1", publisherId: "pub1" },
+    { id: "place3", name: "Header Banner", siteId: "site2", publisherId: "pub1" }, { id: "place4", name: "Product Page Banner", siteId: "site3", publisherId: "pub2" },
+    { id: "place5", name: "Game Over Rewarded Video", siteId: "site5", publisherId: "pub3" }, { id: "place6", name: "Footer Banner", siteId: "site4", publisherId: "pub2" },
+    { id: "place7", name: "Sidebar Ad", siteId: "site6", publisherId: "pub4" }, { id: "place8", name: "News Article Banner", siteId: "site7", publisherId: "pub5" },
+    { id: "place9", name: "Mobile News Interstitial", siteId: "site8", publisherId: "pub5" }, { id: "place10", name: "Shopping Cart Banner", siteId: "site9", publisherId: "pub6" },
+    { id: "place11", name: "Gaming Rewarded Video", siteId: "site10", publisherId: "pub6" }, { id: "place12", name: "Racing Game Banner", siteId: "site11", publisherId: "pub7" },
+    { id: "place13", name: "News Feed Native", siteId: "site13", publisherId: "pub8" }, { id: "place14", name: "Shopping Native Ad", siteId: "site15", publisherId: "pub9" },
+    { id: "place15", name: "Tech Review Sidebar", siteId: "site16", publisherId: "pub10" },
+  ],
+};
+function syncExternalReportingData(){
+  const latest = readExternalReportingData();
+  if (!latest || !Array.isArray(latest.publishers) || !Array.isArray(latest.sites) || !Array.isArray(latest.placements)) return false;
+  mockData = latest;
+  return true;
+}
+if (!externalReportingData){
+  const reportingPhase1DataSyncTimer = window.setInterval(() => {
+    if (syncExternalReportingData()){
+      window.clearInterval(reportingPhase1DataSyncTimer);
+      render();
+    }
+  }, 250);
+}
+
+const reportByOptions = [
+  { value: "month", name: "By Month" }, { value: "date", name: "By Date" }, { value: "creative", name: "By Creative" },
+  { value: "platform", name: "By Platform" }, { value: "medium", name: "By Medium" }, { value: "geo", name: "By Geo" },
+  { value: "os", name: "By OS" }, { value: "dimension", name: "By Dimension" }, { value: "site", name: "By Site" },
+  { value: "app", name: "By App" }, { value: "creativeType", name: "By Creative Type" }, { value: "video", name: "By Video" },
+  { value: "audio", name: "By Audio" }, { value: "creativeCategory", name: "By Creative Category" },
+  { value: "conversion", name: "By Conversion" }, { value: "exchange", name: "By Exchange" },
+];
+
+const reportByToReportsKey = {
+  month: "month", date: "day", creative: "creative", platform: "platform", medium: "channel", geo: "geo",
+  os: "os", dimension: "region", site: "site", app: "app", creativeType: "format", video: "video",
+  audio: "audio", creativeCategory: "category", conversion: "conversion", exchange: "exchange",
+};
+
+/* ============================= DATA (report table) — from NewReportsPage.tsx ============================= */
+const REPORTS = {
+  month: { title: "Month Performance", by: "Month" }, day: { title: "Day Performance", by: "Date" },
+  creative: { title: "Creative Performance", by: "Creative" }, platform: { title: "Platform Performance", by: "Platform" },
+  channel: { title: "Channel Performance", by: "Channel" }, geo: { title: "Geo Performance", by: "Country" },
+  region: { title: "Region Performance", by: "Region" }, city: { title: "City Performance", by: "City" },
+  os: { title: "OS Performance", by: "OS" }, device: { title: "Device Performance", by: "Device" },
+  browser: { title: "Browser Performance", by: "Browser" }, carrier: { title: "Carrier Performance", by: "Carrier" },
+  adsize: { title: "Ad Size Performance", by: "Ad Size" }, site: { title: "Site Performance", by: "Site" },
+  app: { title: "App Performance", by: "App" }, format: { title: "Creative Format Performance", by: "Format" },
+  video: { title: "Video Performance", by: "Campaign", fixed: ["Impressions","Video Start","25% View","50% View","75% View","100% Complete","Clicks","CTR","CPC","CPV","CPM","Spend"] },
+  audio: { title: "Audio Performance", by: "Campaign", fixed: ["Impressions","Audio Start","25% Listen","50% Listen","75% Listen","Audio Complete","Clicks","CTR","CPC","CPM","Spend"] },
+  category: { title: "Creative Category Performance", by: "Category" },
+  conversion: { title: "Conversion Performance", by: "Event", fixed: ["Impressions","Clicks","CTR","Installs","Conversions","CPA","CPC","CPM","CPI","Spend","Purchase / Order Place","Registration","Add To Cart"] },
+  exchange: { title: "Exchange Performance", by: "Exchange" },
+};
+
+const DIMENSION_VALUES = {
+  month: ["May 2026", "April 2026", "March 2026", "February 2026"],
+  day: ["29 May 2026", "28 May 2026", "27 May 2026", "26 May 2026"],
+  creative: ["Video_15s_Amazon", "Banner_Static_320x50", "Video_30s_Test", "Native_Card_01"],
+  platform: ["App", "Web", "CTV", "Mobile Web"],
+  channel: ["OpenRTB", "Direct SSP", "PMP", "Programmatic Guaranteed"],
+  geo: ["India", "Australia", "UAE", "United States"],
+  region: ["Maharashtra", "Delhi NCR", "Victoria", "California"],
+  city: ["Mumbai", "Delhi", "Melbourne", "San Francisco"],
+  os: ["Android", "iOS", "Windows", "Tizen"],
+  device: ["Mobile", "Desktop", "Tablet", "CTV"],
+  browser: ["Chrome", "Safari", "Edge", "Samsung Browser"],
+  carrier: ["Jio", "Airtel", "Vi", "Telstra"],
+  adsize: ["320x50", "300x250", "728x90", "1920x1080"],
+  site: ["newsdaily.com", "sportsworld.in", "techbuzz.io", "financehub.in"],
+  app: ["Bouncemasters", "Puzzle Game Pro", "Weather Now", "Music Stream"],
+  format: ["Banner", "Video", "Native", "Audio"],
+  video: ["Pubflux_Video_Test", "Video_30s_Test", "CTV_Video_Amazon", "Rewarded_Video"],
+  audio: ["Audio_15s_Test", "Music_App_Audio", "Podcast_Audio", "Streaming_Audio"],
+  category: ["Shopping", "Finance", "Gaming", "Entertainment"],
+  conversion: ["Install", "Purchase / Order Place", "Registration", "Add To Cart"],
+  exchange: ["Google Supply", "PubMatic", "Direct SSP", "Equativ"],
+};
+
+const campaignMetricsOptions = ["Ad Requests","Bid Requests","Bid Responses","Bid Rate","No Bid Count","No Bid Rate","Wins","Win Rate","Impressions","Pub Fill Rate","Clicks","CTR","Publisher Revenue","Publisher eCPM","Average Bid CPM"];
+const performanceMetricsOptions = ["Conversions","CPA"];
+const videoAudioMetricsOptions = [
+  "Video Ad Attempts","Video Starts","First Quartile (25%)","Midpoint (50%)","Third Quartile (75%)","Video Completes","Video Completion Rate",
+  "Video Skips","Video Errors","Video Error Rate","Skips","Pauses","Resumes","Mutes","Unmutes",
+  "Audio Starts","Audio Completes","Audio Completion Rate",
+  "Viewable Impressions","Listen Through Rate (LTR)"
+];
+
+/* Default metrics shown per group before the user customizes the selection */
+const CAMPAIGN_DEFAULTS = ["Ad Requests","Bid Requests","Bid Responses","Bid Rate","No Bid Count","No Bid Rate","Wins","Win Rate","Impressions","Pub Fill Rate","Clicks","CTR","Publisher Revenue","Publisher eCPM","Average Bid CPM"];
+const PERFORMANCE_DEFAULTS = [];
+
+const METRIC_VALUES = {
+  Requests: ["356,820","312,440","221,880","198,410"], "Ad Requests": ["371,688","325,458","231,125","206,677"], "Bid Requests": ["356,820","312,440","221,880","198,410"],
+  "Eligible Requests": ["310,402","288,110","201,812","170,500"], "Bid Responses": ["123,440","110,210","90,210","71,820"],
+  "Bid Rate": ["34.6%","35.3%","40.7%","36.2%"], Wins: ["39,120","35,820","20,920","16,720"], "Win Rate": ["31.7%","32.5%","23.2%","23.3%"],
+  "No-Bid Count": ["11,220","9,880","8,440","7,120"], "No Bid Count": ["11,220","9,880","8,440","7,120"], "No Bid Rate": ["3.14%","3.16%","3.80%","3.58%"], Impressions: ["27,701","21,440","18,012","14,880"], "Pub Fill Rate": ["7.45%","6.59%","7.79%","7.20%"],
+  Clicks: ["1,327","1,110","810","602"], CTR: ["4.79%","5.18%","4.49%","4.05%"],
+  Installs: ["218","190","144","110"], Conversions: ["274","240","176","130"],
+  CPA: ["0.209","0.224","0.258","0.301"], CPC: ["0.043","0.046","0.052","0.059"],
+  CPM: ["2.07","2.21","2.42","2.61"], eCPM: ["2.07","2.21","2.42","2.61"],
+  ICP: ["0.99%","1.12%","0.98%","0.87%"], CPI: ["0.263","0.281","0.310","0.356"],
+  Spend: ["57.32","51.08","42.10","35.70"], "Publisher Revenue": ["41.27","36.78","30.31","25.70"], "Publisher eCPM": ["1.49","1.72","1.68","1.73"], "Average Bid CPM": ["0.84","0.79","0.73","0.69"], "Bid Price Avg": ["0.84","0.79","0.73","0.69"],
+  "Floor Price Avg": ["0.42","0.39","0.37","0.35"], "Clearing Price Avg": ["0.61","0.58","0.54","0.50"],
+  Reach: ["24,100","19,880","16,010","12,990"], Frequency: ["1.15","1.08","1.12","1.14"],
+  "Video Ad Attempts": ["31,420","25,880","21,140","17,210"], "Video Starts": ["25,910","20,221","16,880","13,120"], "First Quartile (25%)": ["20,881","16,410","12,920","10,101"],
+  "Midpoint (50%)": ["16,440","12,100","9,880","7,900"], "Third Quartile (75%)": ["12,770","9,940","7,100","5,880"],
+  "Video Completes": ["10,240","8,110","6,602","4,910"], "Video Completion Rate": ["36.96%","37.83%","36.65%","33.00%"],
+  "Video Skips": ["2,820","2,410","1,920","1,510"], "Video Errors": ["312","244","118","96"], "Video Error Rate": ["0.99%","0.94%","0.56%","0.56%"],
+  CPV: ["0.0044","0.0048","0.0051","0.0058"], CPCV: ["0.0056","0.0062","0.0068","0.0072"],
+  "Audio Starts": ["8,110","6,982","5,721","4,610"], "Audio Completes": ["3,982","3,110","2,650","2,102"],
+  "Audio Completion Rate": ["49.10%","44.54%","46.32%","45.60%"],
+  Skips: ["2,820","2,410","1,920","1,510"],
+  Pauses: ["1,460","1,221","1,080","910"],
+  Resumes: ["1,120","960","820","700"],
+  Mutes: ["1,860","1,610","1,420","1,110"],
+  Unmutes: ["1,540","1,320","1,110","920"],
+  "Viewable Impressions": ["18,420","14,810","11,620","9,110"],
+  "Listen Through Rate (LTR)": ["62.40%","59.20%","57.10%","54.60%"],
+};
+
+function getMetricValue(metric, index){
+  if (performanceMetricsOptions.includes(metric)) return ["218","39","64","12"][index % 4];
+  return (METRIC_VALUES[metric] ?? ["-","-","-","-"])[index % 4];
+}
+function getAutoMetricsForReport(){
+  const auto = [];
+  const videoAuto = ["Video Ad Attempts","Video Starts","First Quartile (25%)","Midpoint (50%)","Third Quartile (75%)","Video Completes","Video Completion Rate","Video Skips","Video Errors","Video Error Rate","Pauses","Resumes","Mutes","Unmutes"];
+  const audioAuto = ["Audio Starts","First Quartile (25%)","Midpoint (50%)","Third Quartile (75%)","Audio Completes","Audio Completion Rate","Skips","Pauses","Resumes","Mutes","Unmutes"];
+  if (state.groupBy.includes('video')) auto.push(...videoAuto);
+  if (state.groupBy.includes('audio')) auto.push(...audioAuto);
+  return [...new Set(auto)];
+}
+function getDisplayedMetrics(){
+  return [...new Set([...state.metrics, ...getAutoMetricsForReport()])];
+}
+function defaultMetricsFor(reportByVal){
+  const rk = reportByToReportsKey[reportByVal];
+  const fixed = REPORTS[rk]?.fixed;
+  return fixed ? [...fixed] : [...CAMPAIGN_DEFAULTS, ...PERFORMANCE_DEFAULTS];
+}
+
+/* ============================= STATE ============================= */
+const state = {
+  dateRange: null,
+  reportBy: "month",
+  advertisers: [], insertionOrders: [], campaigns: [],
+  groupBy: [],
+  metrics: defaultMetricsFor("month"),
+  metricSearch: { campaign: "", performance: "", videoaudio: "" },
+  hasRunReport: true,
+  filtersCollapsed: false,
+  scheduleOpen: false,
+  reportPage: 1,
+};
+
+const presetRanges = [
+  { label:"Today", days:0 },
+  { label:"Yesterday", days:1 },
+  { label:"Last 7 Days", days:7 },
+  { label:"Current Month", thisMonth:true },
+  { label:"Last Month", lastMonth:true },
+  { label:"Custom", custom:true },
+];
+
+function getDateRange(preset){
+  const today = new Date();
+  if (preset.days === 0) return { from: today, to: today };
+  if (preset.days === 1) { const y = new Date(today); y.setDate(today.getDate()-1); return { from:y, to:y }; }
+  if (preset.thisMonth) return { from:new Date(today.getFullYear(), today.getMonth(), 1), to:today };
+  if (preset.lastMonth) return { from:new Date(today.getFullYear(), today.getMonth()-1, 1), to:new Date(today.getFullYear(), today.getMonth(), 0) };
+  const f=new Date(); f.setDate(today.getDate()-preset.days);
+  const t=new Date(); t.setDate(today.getDate()-1);
+  return { from:f, to:t };
+}
+function fmtDate(d){ return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); }
+function fmtRange(from,to){ return from.toDateString()===to.toDateString() ? fmtDate(from) : `${fmtDate(from)} - ${fmtDate(to)}`; }
+function toInputDate(d){
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+(function initDate(){
+  const today = new Date();
+  const sevenAgo = new Date(Date.now() - 7*24*60*60*1000);
+  state.dateRange = { label:"Last 7 days & today", from:sevenAgo, to:today };
+})();
+
+/* ============================= HELPERS ============================= */
+function getFilteredSites(){
+  if (state.advertisers.length===0) return mockData.sites;
+  return mockData.sites.filter(s => state.advertisers.includes(s.publisherId));
+}
+function getFilteredPlacements(){
+  if (state.insertionOrders.length===0){
+    if (state.advertisers.length===0) return mockData.placements;
+    return mockData.placements.filter(p => state.advertisers.includes(p.publisherId));
+  }
+  return mockData.placements.filter(p => state.insertionOrders.includes(p.siteId));
+}
+function getGroupByLabel(id){
+  const item = reportByOptions.find(o=>o.value===id);
+  return item ? item.name.replace(/^By\s+/, '') : id;
+}
+function getGroupByValues(id){
+  const values = DIMENSION_VALUES[id];
+  if (values && values.length) return values;
+  const mapping = {
+    advertiser: mockData.publishers.map(p=>p.name),
+    campaign: mockData.placements.map(p=>p.name),
+    adType: ["Banner", "Video", "Native", "Audio"],
+    bundle: ["Bundle A", "Bundle B", "Bundle C", "Bundle D"],
+    country: ["India", "United States", "Australia", "UAE"],
+    conversion: ["Install", "Purchase / Order Place", "Registration", "Add To Cart"],
+    month: DIMENSION_VALUES.month,
+    date: DIMENSION_VALUES.day,
+    site: DIMENSION_VALUES.site,
+  };
+  return mapping[id] || ["All"];
+}
+function getSelectedAdvertiserNames(){
+  return state.advertisers.length
+    ? state.advertisers.map(pid => mockData.publishers.find(p=>p.id===pid)?.name || pid)
+    : mockData.publishers.map(p=>p.name);
+}
+function getSelectedCampaignNames(){
+  const placements = getFilteredPlacements();
+  return placements.length ? placements.map(p=>p.name) : mockData.placements.map(p=>p.name);
+}
+function getSelectedSiteNames(){
+  const sites = getFilteredSites();
+  return sites.length ? sites.map(s=>s.name) : mockData.sites.map(s=>s.name);
+}
+function hashCode(value){
+  return String(value).split('').reduce((acc, ch)=>((acc * 31) + ch.charCodeAt(0)) >>> 0, 7);
+}
+function pickValuesForCampaignScope(id){
+  const campaignName = getSelectedCampaignNames()[0] || "Campaign";
+  const campaignSeed = hashCode(campaignName);
+  const medians = ["Web", "App"];
+  const platforms = ["Desktop", "Tablet", "Mobile", "CTV", "DOOH"];
+  const creativeTypes = ["Banner", "Native", "Audio", "Video"];
+  const creativeNames = getSelectedCampaignNames().flatMap(name => [
+    `${name} Creative 1`,
+    `${name} Creative 2`,
+    `${name} Creative 3`,
+  ]);
+  switch (id){
+    case "medium":
+      return medians.filter((_, idx)=>((campaignSeed + idx) % 2) === 0).concat(medians[(campaignSeed + 1) % medians.length]).slice(0, 2);
+    case "platform":
+      return platforms.filter((_, idx)=>((campaignSeed + idx) % 2) === 0).concat(platforms[(campaignSeed + 2) % platforms.length]).slice(0, 5);
+    case "creativeType":
+      return creativeTypes.filter((_, idx)=>((campaignSeed + idx) % 2) === 0).concat(creativeTypes[(campaignSeed + 1) % creativeTypes.length]).slice(0, 4);
+    case "creative":
+      return creativeNames.length ? creativeNames : [`${campaignName} Creative 1`, `${campaignName} Creative 2`];
+    case "advertiser":
+      return getSelectedAdvertiserNames();
+    case "campaign":
+      return getSelectedCampaignNames();
+    case "site":
+      return getSelectedSiteNames();
+    default:
+      return [];
+  }
+}
+function getScopedBaseRows(){
+  const advertisers = state.advertisers.length ? state.advertisers : mockData.publishers.map(p=>p.id);
+  const filteredSites = getFilteredSites();
+  const filteredPlacements = getFilteredPlacements();
+  return advertisers.map((pubId, idx)=>({
+    publisherId: pubId,
+    publisherName: mockData.publishers.find(p=>p.id===pubId)?.name || pubId,
+    site: filteredSites[idx % filteredSites.length]?.name || filteredSites[0]?.name || "All Sites",
+    campaign: filteredPlacements[idx % filteredPlacements.length]?.name || filteredPlacements[0]?.name || "All Campaigns",
+  }));
+}
+function getMonthsInRange(from, to){
+  const start = new Date(from.getFullYear(), from.getMonth(), 1);
+  const end = new Date(to.getFullYear(), to.getMonth(), 1);
+  const out = [];
+  const cur = new Date(start);
+  while (cur <= end){
+    out.push(cur.toLocaleDateString("en-US",{month:"long", year:"numeric"}));
+    cur.setMonth(cur.getMonth()+1);
+  }
+  return out.length ? out : [start.toLocaleDateString("en-US",{month:"long", year:"numeric"})];
+}
+function getDatesInRange(from, to){
+  const out = [];
+  const cur = new Date(from);
+  const limit = 90;
+  let count = 0;
+  while (cur <= to && count < limit){
+    out.push(cur.toLocaleDateString("en-US",{month:"short", day:"numeric", year:"numeric"}));
+    cur.setDate(cur.getDate()+1);
+    count += 1;
+  }
+  return out.length ? out : [fmtDate(from)];
+}
+function getValuesForGroupDimension(id){
+  switch (id){
+    case "date":
+      return getDatesInRange(state.dateRange.from, state.dateRange.to);
+    case "month":
+      return getMonthsInRange(state.dateRange.from, state.dateRange.to);
+    case "medium":
+      return pickValuesForCampaignScope(id);
+    case "platform":
+      return pickValuesForCampaignScope(id);
+    case "advertiser":
+      return pickValuesForCampaignScope(id);
+    case "campaign": {
+      return pickValuesForCampaignScope(id);
+    }
+    case "adType":
+      return ["Banner", "Video", "Native", "Audio"];
+    case "creativeType":
+      return pickValuesForCampaignScope(id);
+    case "creative":
+      return pickValuesForCampaignScope(id);
+    case "site": {
+      return pickValuesForCampaignScope(id);
+    }
+    case "bundle":
+      return ["Bundle A", "Bundle B", "Bundle C", "Bundle D"];
+    case "country":
+      return ["India", "United States", "Australia", "UAE"];
+    case "conversion":
+      return ["Install", "Purchase / Order Place", "Registration", "Add To Cart"];
+    default:
+      return getGroupByValues(id);
+  }
+}
+function buildGroupRows(){
+  const groupIds = state.groupBy.length ? state.groupBy : ["month"];
+  const valuesByGroup = groupIds.map(getValuesForGroupDimension);
+  const rows = [];
+  const maxRows = 120;
+  const current = {};
+  function walk(depth){
+    if (rows.length >= maxRows) return;
+    if (depth === groupIds.length){
+      const scope = getScopedBaseRows()[rows.length % Math.max(1, getScopedBaseRows().length)];
+      rows.push({ ...current, scope });
+      return;
+    }
+    const id = groupIds[depth];
+    const values = valuesByGroup[depth].length ? valuesByGroup[depth] : ["All"];
+    values.forEach(value=>{
+      current[id] = value;
+      walk(depth+1);
+    });
+  }
+  walk(0);
+  return rows.length ? rows : [{ scope: getScopedBaseRows()[0] || {} }];
+}
+const REPORT_ROWS_PER_PAGE = 10;
+
+/* ============================= PORTAL DROPDOWN INFRA ============================= */
+/* Panels are moved to <body> and positioned with fixed coords computed from their
+   trigger's bounding rect. This guarantees they are never clipped by an ancestor's
+   box, overflow, or stacking context (the cause of the date picker "opening
+   partially" bug). */
+function positionPortal(panel, trigger){
+  const rect = trigger.getBoundingClientRect();
+  const panelRect = panel.getBoundingClientRect();
+  let left = rect.left;
+  const maxLeft = window.innerWidth - panelRect.width - 12;
+  if (left > maxLeft) left = Math.max(12, maxLeft);
+  if (left < 12) left = 12;
+  let top = rect.bottom + 8;
+  const maxTop = window.innerHeight - panelRect.height - 12;
+  if (top > maxTop){
+    top = rect.top - panelRect.height - 8;
+    if (top < 12) top = 12;
+  }
+  panel.style.position = 'fixed';
+  panel.style.top = top + 'px';
+  panel.style.left = left + 'px';
+  panel.style.zIndex = 9999;
+}
+function openPortalPanel(panel, trigger){
+  if (panel.parentElement !== document.body) document.body.appendChild(panel);
+  panel.classList.add('show');
+  positionPortal(panel, trigger);
+}
+window.addEventListener('scroll', (e)=>{
+  if (e.target === document || e.target === document.documentElement || e.target === window){
+    closeAllDropdowns(null);
+  }
+}, true);
+window.addEventListener('resize', ()=> closeAllDropdowns(null));
+
+function closeAllDropdowns(exceptId){
+  document.querySelectorAll('.ms-panel.show, .date-panel.show, .add-dim-panel.show, .dd2-panel.show').forEach(el=>{
+    if (el.id !== exceptId) el.classList.remove('show');
+  });
+  document.querySelectorAll('.ms-trigger.open, .date-trigger.open, .ss-trigger.open').forEach(el=>{
+    if (el.id !== exceptId) el.classList.remove('open');
+  });
+}
+document.addEventListener('click', (e)=>{
+  if (!e.target.closest('.ms-wrap') && !e.target.closest('.dd-wrap') && !e.target.closest('.dd2-wrap') && !e.target.closest('.groupby-add')){
+    closeAllDropdowns(null);
+  }
+});
+
+function makeMultiSelect(container, id, options, selectedArr, placeholder, onChange){
+  const norm = options.map(o => typeof o==="string" ? {id:o,name:o} : o);
+  const display = () => {
+    if (selectedArr.length===0) return placeholder;
+    if (selectedArr.length===1){ const f = norm.find(o=>o.id===selectedArr[0]); return f ? f.name : selectedArr[0]; }
+    const labels = norm.filter(o=>selectedArr.includes(o.id)).map(o=>o.name);
+    return labels.length>2 ? `${labels.slice(0,2).join(", ")} +${labels.length-2} more` : labels.join(", ");
+  };
+  const wrap = document.createElement('div');
+  wrap.className = 'ms-wrap';
+  wrap.innerHTML = `
+    <button type="button" class="ms-trigger" id="${id}-trigger">
+      <span class="txt">${display()}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="ms-panel" id="${id}-panel">
+      <div class="ms-search"><input type="text" placeholder="Search..." id="${id}-search"></div>
+      <div class="ms-list" id="${id}-list"></div>
+    </div>`;
+  container.appendChild(wrap);
+  const trigger = wrap.querySelector(`#${CSS.escape(id)}-trigger`);
+  const panel = wrap.querySelector(`#${CSS.escape(id)}-panel`);
+  const list = wrap.querySelector(`#${CSS.escape(id)}-list`);
+  const search = wrap.querySelector(`#${CSS.escape(id)}-search`);
+
+  function renderList(filterTxt){
+    const q = (filterTxt||'').toLowerCase();
+    const filteredOpts = norm.filter(o=>o.name.toLowerCase().includes(q));
+    let html = `<div class="ms-toprow">
+      <button data-all="select" class="${selectedArr.length===norm.length && norm.length>0 ? 'active':''}">Select All</button>
+      <button data-all="deselect" class="${selectedArr.length===0 ? 'active':''}">Deselect All</button>
+    </div>`;
+    filteredOpts.forEach(o=>{
+      html += `<div class="ms-item" data-val="${o.id.replace(/"/g,'&quot;')}"><input type="checkbox" ${selectedArr.includes(o.id)?'checked':''}><span>${o.name}</span></div>`;
+    });
+    if (filteredOpts.length===0) html += `<div class="ms-empty">No results</div>`;
+    list.innerHTML = html;
+    list.querySelectorAll('[data-all]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{ onChange(btn.dataset.all==='select' ? norm.map(o=>o.id) : []); });
+    });
+    list.querySelectorAll('.ms-item').forEach(item=>{
+      item.addEventListener('click', ()=>{
+        const v = item.dataset.val;
+        const newSel = selectedArr.includes(v) ? selectedArr.filter(x=>x!==v) : [...selectedArr,v];
+        onChange(newSel);
+      });
+    });
+  }
+  renderList('');
+  trigger.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const willOpen = !panel.classList.contains('show');
+    closeAllDropdowns(willOpen ? panel.id : null);
+    panel.classList.toggle('show', willOpen);
+    trigger.classList.toggle('open', willOpen);
+    if (willOpen) { search.value=''; renderList(''); search.focus(); }
+  });
+  search.addEventListener('input', ()=> renderList(search.value));
+  search.addEventListener('click', e=>e.stopPropagation());
+  panel.addEventListener('click', e=>e.stopPropagation());
+}
+
+function makeSingleSelect(container, id, options, selectedVal, placeholder, onChange){
+  const display = () => { const f = options.find(o=>o.value===selectedVal); return f ? f.name : placeholder; };
+  const wrap = document.createElement('div');
+  wrap.className = 'ms-wrap';
+  wrap.innerHTML = `
+    <button type="button" class="ss-trigger" id="${id}-trigger">
+      <span class="txt">${display()}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="ms-panel" id="${id}-panel">
+      <div class="ms-search"><input type="text" placeholder="Search report by..." id="${id}-search"></div>
+      <div class="ms-list" id="${id}-list"></div>
+    </div>`;
+  container.appendChild(wrap);
+  const trigger = wrap.querySelector(`#${CSS.escape(id)}-trigger`);
+  const panel = wrap.querySelector(`#${CSS.escape(id)}-panel`);
+  const list = wrap.querySelector(`#${CSS.escape(id)}-list`);
+  const search = wrap.querySelector(`#${CSS.escape(id)}-search`);
+
+  function renderList(filterTxt){
+    const q = (filterTxt||'').toLowerCase();
+    const filtered = options.filter(o=>o.name.toLowerCase().includes(q));
+    list.innerHTML = filtered.map(o=>`<div class="ms-item" data-val="${o.value}">${o.name}</div>`).join('') || `<div class="ms-empty">No results</div>`;
+    list.querySelectorAll('.ms-item').forEach(item=>{
+      item.addEventListener('click', ()=>{
+        panel.classList.remove('show'); trigger.classList.remove('open');
+        onChange(item.dataset.val);
+      });
+    });
+  }
+  renderList('');
+  trigger.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const willOpen = !panel.classList.contains('show');
+    closeAllDropdowns(willOpen ? panel.id : null);
+    panel.classList.toggle('show', willOpen);
+    trigger.classList.toggle('open', willOpen);
+    if (willOpen) { search.value=''; renderList(''); search.focus(); }
+  });
+  search.addEventListener('input', ()=> renderList(search.value));
+  search.addEventListener('click', e=>e.stopPropagation());
+  panel.addEventListener('click', e=>e.stopPropagation());
+}
+
+/* ============================= RENDER FUNCTIONS ============================= */
+function renderDateTrigger(){
+  document.getElementById('datePresetLabel').textContent = state.dateRange.label;
+  document.getElementById('dateRangeLabel').textContent = fmtRange(state.dateRange.from, state.dateRange.to);
+}
+function renderDatePresets(){
+  const el = document.getElementById('datePresets');
+  el.innerHTML = presetRanges.map(p=>`<button data-label="${p.label}" class="${state.dateRange.label===p.label?'active':''}">${p.label}</button>`).join('');
+  el.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const preset = presetRanges.find(p=>p.label===btn.dataset.label);
+      if (preset && preset.custom) {
+        const panel = document.getElementById('datePanel');
+        state.dateRange = {
+          label: "Custom",
+          from: state.dateRange?.from ?? new Date(),
+          to: state.dateRange?.to ?? new Date(),
+        };
+        renderDateTrigger();
+        renderDatePresets();
+        document.getElementById('fromDate').value = toInputDate(state.dateRange.from);
+        document.getElementById('toDate').value = toInputDate(state.dateRange.to);
+        requestAnimationFrame(() => positionPortal(panel, document.getElementById('dateTrigger')));
+        return;
+      }
+      const range = getDateRange(preset);
+      state.dateRange = { label:preset.label, from:range.from, to:range.to };
+      renderDateTrigger(); renderDatePresets();
+      document.getElementById('fromDate').value = toInputDate(state.dateRange.from);
+      document.getElementById('toDate').value = toInputDate(state.dateRange.to);
+      render();
+      requestAnimationFrame(()=> positionPortal(document.getElementById('datePanel'), document.getElementById('dateTrigger')));
+    });
+  });
+}
+
+function renderFilters(){
+  document.getElementById('ms-advertiser').innerHTML='';
+  makeMultiSelect(document.getElementById('ms-advertiser'), 'ms-advertiser', mockData.publishers, state.advertisers, 'Select Advertisers', (sel)=>{
+    state.advertisers = sel;
+    const validIO = getFilteredSites().map(s=>s.id);
+    state.insertionOrders = state.insertionOrders.filter(id=>validIO.includes(id));
+    const validCamp = getFilteredPlacements().map(p=>p.id);
+    state.campaigns = state.campaigns.filter(id=>validCamp.includes(id));
+    render();
+  });
+
+  document.getElementById('ms-io').innerHTML='';
+  makeMultiSelect(document.getElementById('ms-io'), 'ms-io', getFilteredSites(), state.insertionOrders, 'Select Insertion Orders', (sel)=>{
+    state.insertionOrders = sel;
+    const validCamp = getFilteredPlacements().map(p=>p.id);
+    state.campaigns = state.campaigns.filter(id=>validCamp.includes(id));
+    render();
+  });
+
+  document.getElementById('ms-campaign').innerHTML='';
+  makeMultiSelect(document.getElementById('ms-campaign'), 'ms-campaign', getFilteredPlacements(), state.campaigns, 'Select Campaigns', (sel)=>{
+    state.campaigns = sel; render();
+  });
+}
+
+function renderAddDimension(){
+  const panel = document.getElementById('addDimPanel');
+  if (!panel) return;
+  const available = reportByOptions.filter(o => !state.groupBy.includes(o.value));
+  panel.innerHTML = available.length ? available.map(o=>`<div class="opt" data-add="${o.value}">${o.name}</div>`).join('') : `<div class="ms-empty">No more dimensions available</div>`;
+  panel.querySelectorAll('[data-add]').forEach(opt=>{
+    opt.addEventListener('click', ()=>{
+      const val = opt.dataset.add;
+      if (state.groupBy.includes(val) || state.groupBy.length >= 3) return;
+      state.groupBy = [...state.groupBy, val];
+      panel.classList.remove('show');
+      render();
+    });
+  });
+  const btn = document.getElementById('addDimBtn');
+  if (btn && !btn.dataset.bound){
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const willOpen = !panel.classList.contains('show');
+      closeAllDropdowns(willOpen ? panel.id : null);
+      panel.classList.toggle('show', willOpen);
+    });
+  }
+  panel.addEventListener('click', e=>e.stopPropagation());
+}
+
+function renderGroupBySelection(){
+  const wrap = document.getElementById('groupBySelected');
+  if (!wrap) return;
+  wrap.innerHTML = state.groupBy.map((id, index) => {
+    const item = reportByOptions.find(o=>o.value===id);
+    const label = item ? item.name.replace(/^By\s+/, '') : id;
+    return `<span class="groupby-chip" draggable="true" data-group-index="${index}" data-group-id="${id}"><span class="drag-handle" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="1.2"/><circle cx="16" cy="6" r="1.2"/><circle cx="8" cy="12" r="1.2"/><circle cx="16" cy="12" r="1.2"/><circle cx="8" cy="18" r="1.2"/><circle cx="16" cy="18" r="1.2"/></svg></span>${label}<button type="button" class="remove-chip" data-remove-group="${id}" aria-label="Remove ${label}">×</button></span>`;
+  }).join('');
+  wrap.querySelectorAll('[data-remove-group]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      state.groupBy = state.groupBy.filter(id => id !== btn.dataset.removeGroup);
+      render();
+    });
+  });
+  const chips = Array.from(wrap.querySelectorAll('.groupby-chip'));
+  chips.forEach(chip=>{
+    chip.addEventListener('dragstart', (e)=>{
+      chip.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', chip.dataset.groupId || '');
+    });
+    chip.addEventListener('dragend', ()=>{
+      chip.classList.remove('dragging');
+    });
+    chip.addEventListener('dragover', (e)=>{
+      e.preventDefault();
+    });
+    chip.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      const draggedId = e.dataTransfer.getData('text/plain');
+      const targetId = chip.dataset.groupId;
+      if (!draggedId || !targetId || draggedId === targetId) return;
+      const next = state.groupBy.filter(id => id !== draggedId);
+      const targetIndex = next.indexOf(targetId);
+      next.splice(targetIndex, 0, draggedId);
+      state.groupBy = next;
+      render();
+    });
+  });
+}
+
+function renderActiveFilters(){
+  const wrap = document.getElementById('activeFiltersRow');
+  if (!state.filtersCollapsed || !state.hasRunReport){ wrap.style.display='none'; return; }
+  wrap.style.display='flex';
+  const chips = [];
+  if (state.dateRange){
+    const d = state.dateRange.from.toDateString()===state.dateRange.to.toDateString() ? fmtDate(state.dateRange.from) : `${fmtDate(state.dateRange.from)} - ${fmtDate(state.dateRange.to)}`;
+    chips.push(`Report Duration: <b>${state.dateRange.label} (${d})</b>`);
+  }
+  if (state.advertisers.length) chips.push(`Advertiser: <b>${state.advertisers.length===1 ? (mockData.publishers.find(p=>p.id===state.advertisers[0])?.name||state.advertisers[0]) : state.advertisers.length+' selected'}</b>`);
+  if (state.insertionOrders.length) chips.push(`Insertion Order: <b>${state.insertionOrders.length===1 ? (mockData.sites.find(s=>s.id===state.insertionOrders[0])?.name||state.insertionOrders[0]) : state.insertionOrders.length+' selected'}</b>`);
+  if (state.campaigns.length) chips.push(`Campaign: <b>${state.campaigns.length===1 ? (mockData.placements.find(p=>p.id===state.campaigns[0])?.name||state.campaigns[0]) : state.campaigns.length+' selected'}</b>`);
+  if (state.groupBy.length){
+    const groupLabels = state.groupBy.map(id => (reportByOptions.find(o=>o.value===id)?.name || id).replace(/^By\s+/, ''));
+    chips.push(`Group By: <b>${groupLabels.join(' → ')}</b>`);
+  }
+  wrap.innerHTML = chips.map(c=>`<span class="badge">${c}</span>`).join('');
+}
+
+/* ---- Metrics dropdown: independent Campaign / Performance columns, each with
+   its own search box, "Select All" / "Clear" actions, and default set. ---- */
+function buildMetricItems(listEl, options, group){
+  const q = (state.metricSearch[group]||'').toLowerCase();
+  const filtered = options.filter(o=>o.toLowerCase().includes(q));
+  listEl.innerHTML = filtered.map(m=>{
+    const checked = state.metrics.includes(m);
+    return `<button type="button" class="metric-opt ${checked?'checked':''}" data-metric="${m.replace(/"/g,'&quot;')}"><span>${m}</span><input type="checkbox" ${checked?'checked':''} tabindex="-1"></button>`;
+  }).join('') || `<div class="ms-empty">No results</div>`;
+  listEl.querySelectorAll('[data-metric]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const m = btn.dataset.metric;
+      state.metrics = state.metrics.includes(m) ? state.metrics.filter(x=>x!==m) : [...state.metrics, m];
+      render();
+    });
+  });
+}
+
+function renderMetricsPanel(){
+  const panel = document.getElementById('metricsPanel');
+  panel.innerHTML = `
+    <div class="metric-cols">
+      <div class="metric-col">
+        <div class="metric-group-header">
+          <span class="metric-group-title-chip campaign">Publisher Metrics</span>
+          <div class="metric-group-actions">
+            <button type="button" data-group-select="campaign">Select All</button>
+            <button type="button" data-group-clear="campaign">Clear</button>
+          </div>
+        </div>
+        <div class="metric-search"><input type="text" placeholder="Search publisher metrics..." id="search-campaign" value="${state.metricSearch.campaign.replace(/"/g,'&quot;')}"></div>
+        <div class="metric-grid" id="list-campaign"></div>
+      </div>
+      <div class="metric-col">
+        <div class="metric-group-header">
+          <span class="metric-group-title-chip performance">Performance Metrics</span>
+          <div class="metric-group-actions">
+            <button type="button" data-group-select="performance">Select All</button>
+            <button type="button" data-group-clear="performance">Clear</button>
+          </div>
+        </div>
+        <div class="metric-search"><input type="text" placeholder="Search performance metrics..." id="search-performance" value="${state.metricSearch.performance.replace(/"/g,'&quot;')}"></div>
+        <div class="metric-grid" id="list-performance"></div>
+      </div>
+    </div>`;
+  panel.insertAdjacentHTML('beforeend', `
+    <div class="metric-cols">
+      <div class="metric-col metric-col-wide">
+        <div class="metric-group-header">
+          <span class="metric-group-title-chip videoaudio">Video / Audio / CTV Metrics</span>
+          <div class="metric-group-actions">
+            <button type="button" data-group-select="videoaudio">Select All</button>
+            <button type="button" data-group-clear="videoaudio">Clear</button>
+          </div>
+        </div>
+        <div class="metric-search"><input type="text" placeholder="Search video/audio/CTV metrics..." id="search-videoaudio" value="${state.metricSearch.videoaudio.replace(/"/g,'&quot;')}"></div>
+        <div class="metric-grid" id="list-videoaudio"></div>
+      </div>
+    </div>`);
+  buildMetricItems(document.getElementById('list-campaign'), campaignMetricsOptions, 'campaign');
+  buildMetricItems(document.getElementById('list-performance'), performanceMetricsOptions, 'performance');
+  buildMetricItems(document.getElementById('list-videoaudio'), videoAudioMetricsOptions, 'videoaudio');
+
+  panel.querySelector('#search-campaign').addEventListener('input', (e)=>{
+    state.metricSearch.campaign = e.target.value;
+    buildMetricItems(document.getElementById('list-campaign'), campaignMetricsOptions, 'campaign');
+  });
+  panel.querySelector('#search-performance').addEventListener('input', (e)=>{
+    state.metricSearch.performance = e.target.value;
+    buildMetricItems(document.getElementById('list-performance'), performanceMetricsOptions, 'performance');
+  });
+  panel.querySelector('#search-videoaudio').addEventListener('input', (e)=>{
+    state.metricSearch.videoaudio = e.target.value;
+    buildMetricItems(document.getElementById('list-videoaudio'), videoAudioMetricsOptions, 'videoaudio');
+  });
+  panel.querySelectorAll('[data-group-select]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const group = btn.dataset.groupSelect;
+      const opts = group==='campaign' ? campaignMetricsOptions : group==='performance' ? performanceMetricsOptions : videoAudioMetricsOptions;
+      state.metrics = Array.from(new Set([...state.metrics, ...opts]));
+      render();
+    });
+  });
+  panel.querySelectorAll('[data-group-clear]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const group = btn.dataset.groupClear;
+      const opts = group==='campaign' ? campaignMetricsOptions : group==='performance' ? performanceMetricsOptions : videoAudioMetricsOptions;
+      state.metrics = state.metrics.filter(m=>!opts.includes(m));
+      render();
+    });
+  });
+}
+
+function renderDownloadPanel(){
+  const panel = document.getElementById('downloadPanel');
+  panel.innerHTML = `
+    <button class="dl-opt csv" data-fmt="csv"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>CSV File</button>
+    <button class="dl-opt xlsx" data-fmt="xlsx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Excel File</button>
+  `;
+  panel.querySelectorAll('[data-fmt]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ closeAllDropdowns(null); handleDownload(btn.dataset.fmt); });
+  });
+}
+
+function renderTable(){
+  const metrics = getDisplayedMetrics();
+  const groupIds = state.groupBy.length ? state.groupBy : [state.reportBy || 'month'];
+  const groupLabels = groupIds.map(getGroupByLabel);
+  const cols = [...groupLabels, ...metrics];
+  const rows = buildGroupRows();
+  const totalRows = rows.length;
+  const totalPages = Math.max(1, Math.ceil(totalRows / REPORT_ROWS_PER_PAGE));
+  state.reportPage = Math.min(state.reportPage, totalPages);
+  const startIndex = (state.reportPage - 1) * REPORT_ROWS_PER_PAGE;
+  const pageRows = rows.slice(startIndex, startIndex + REPORT_ROWS_PER_PAGE);
+
+  document.getElementById('tableHeadRow').innerHTML = cols.map(c=>`<th>${c}</th>`).join('');
+  const body = document.getElementById('tableBody');
+  if (state.hasRunReport && rows.length>0 && metrics.length>=0){
+    body.innerHTML = pageRows.map((row, index)=>{
+      const rowCells = groupIds.map(id=>`<td>${row[id] ?? 'All'}</td>`).join('');
+      const metricCells = metrics.map(m=>`<td>${getMetricValue(m, startIndex + index)}</td>`).join('');
+      return `<tr>${rowCells}${metricCells}</tr>`;
+    }).join('');
+  } else {
+    body.innerHTML = `<tr class="empty-row"><td colspan="${cols.length}">${state.hasRunReport ? "No data available for the selected criteria" : "Configure your report parameters and click 'Generate Report' to view data"}</td></tr>`;
+  }
+
+  document.getElementById('freezeHint').style.display = (state.hasRunReport && metrics.length>10) ? 'block' : 'none';
+  const paginationEl = document.getElementById('reportPagination');
+  const countEl = document.getElementById('reportPaginationCount');
+  const indicatorEl = document.getElementById('reportPageIndicator');
+  const prevBtn = document.getElementById('reportPrevBtn');
+  const nextBtn = document.getElementById('reportNextBtn');
+  if (state.hasRunReport && totalRows > 0) {
+    paginationEl.style.display = 'flex';
+    countEl.textContent = `${Math.min(startIndex + 1, totalRows)}-${Math.min(startIndex + REPORT_ROWS_PER_PAGE, totalRows)} of ${totalRows}`;
+    indicatorEl.textContent = `${state.reportPage} / ${totalPages}`;
+    prevBtn.disabled = state.reportPage <= 1;
+    nextBtn.disabled = state.reportPage >= totalPages;
+    prevBtn.classList.toggle('active', false);
+    nextBtn.classList.toggle('active', false);
+  } else {
+    paginationEl.style.display = 'none';
+  }
+  applyColumnFreeze(metrics.length);
+}
+/* Freezes the dimension column + first 5 metric columns (sticky) once more
+   than 10 metric columns are selected, so the row label and the first 5
+   metrics always stay visible while the rest scroll horizontally. */
+function applyColumnFreeze(metricCount){
+  const headRow = document.getElementById('tableHeadRow');
+  const tbody = document.getElementById('tableBody');
+  const ths = Array.from(headRow.children);
+  const bodyRows = Array.from(tbody.children).filter(tr=>!tr.classList.contains('empty-row'));
+
+  ths.forEach(th=>{ th.style.position=''; th.style.left=''; th.classList.remove('frozen-col','frozen-last'); });
+  bodyRows.forEach(tr=> Array.from(tr.children).forEach(td=>{ td.style.position=''; td.style.left=''; td.classList.remove('frozen-col','frozen-last'); }));
+
+  if (metricCount <= 10) return;
+
+  const freezeCount = Math.min(6, ths.length); // dimension column + first 5 metrics
+  let offset = 0;
+  for (let i=0;i<freezeCount;i++){
+    const w = ths[i].getBoundingClientRect().width;
+    ths[i].style.position='sticky'; ths[i].style.left=offset+'px'; ths[i].classList.add('frozen-col');
+    bodyRows.forEach(tr=>{
+      const td = tr.children[i];
+      if (td){ td.style.position='sticky'; td.style.left=offset+'px'; td.classList.add('frozen-col'); }
+    });
+    if (i===freezeCount-1){
+      ths[i].classList.add('frozen-last');
+      bodyRows.forEach(tr=>{ const td=tr.children[i]; if (td) td.classList.add('frozen-last'); });
+    }
+    offset += w;
+  }
+}
+
+function renderCollapseState(){
+  document.getElementById('configBody').style.display = state.filtersCollapsed ? 'none' : 'flex';
+  document.getElementById('toggleFiltersBtn').style.display = state.hasRunReport ? 'inline-flex' : 'none';
+  document.getElementById('toggleFiltersLabel').textContent = state.filtersCollapsed ? 'Show Filters' : 'Hide Filters';
+  document.getElementById('toggleFiltersIcon').innerHTML = state.filtersCollapsed
+    ? '<polyline points="6 9 12 15 18 9"/>'
+    : '<polyline points="18 15 12 9 6 15"/>';
+}
+
+function render(){
+  renderDateTrigger();
+  renderDatePresets();
+  renderFilters();
+  renderAddDimension();
+  renderGroupBySelection();
+  renderMetricsPanel();
+  renderDownloadPanel();
+  renderCollapseState();
+  renderActiveFilters();
+  renderTable();
+  document.getElementById('generateBtn').disabled = !state.dateRange;
+}
+
+/* ============================= EVENTS ============================= */
+document.getElementById('dateTrigger').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  const panel = document.getElementById('datePanel');
+  const trigger = document.getElementById('dateTrigger');
+  const willOpen = !panel.classList.contains('show');
+  closeAllDropdowns(willOpen ? panel.id : null);
+  if (willOpen){
+    openPortalPanel(panel, trigger);
+    document.getElementById('fromDate').value = toInputDate(state.dateRange.from);
+    document.getElementById('toDate').value = toInputDate(state.dateRange.to);
+  } else {
+    panel.classList.remove('show');
+  }
+  trigger.classList.toggle('open', willOpen);
+});
+document.getElementById('datePanel').addEventListener('click', e=>e.stopPropagation());
+document.getElementById('dateCancelBtn').addEventListener('click', ()=>{
+  document.getElementById('datePanel').classList.remove('show');
+  document.getElementById('dateTrigger').classList.remove('open');
+});
+document.getElementById('dateApplyBtn').addEventListener('click', ()=>{
+  const from = document.getElementById('fromDate').value;
+  const to = document.getElementById('toDate').value;
+  if (from && to){
+    const isCustomRange = state.dateRange?.label === "Custom";
+    let label = isCustomRange ? "Custom" : "Custom";
+    const f = new Date(from), t = new Date(to);
+    const fromKey = toInputDate(f);
+    const toKey = toInputDate(t);
+    if (!isCustomRange){
+      for (const p of presetRanges){
+        const r = getDateRange(p);
+        if (p.label !== "Custom" && toInputDate(r.from)===fromKey && toInputDate(r.to)===toKey){ label = p.label; break; }
+      }
+    }
+    state.dateRange = { label, from:f, to:t };
+  }
+  state.reportPage = 1;
+  document.getElementById('datePanel').classList.remove('show');
+  document.getElementById('dateTrigger').classList.remove('open');
+  render();
+});
+
+document.getElementById('toggleFiltersBtn').addEventListener('click', ()=>{ state.filtersCollapsed = !state.filtersCollapsed; render(); });
+document.getElementById('activeFiltersRow').addEventListener('click', ()=>{
+  if (!state.filtersCollapsed || !state.hasRunReport) return;
+  state.filtersCollapsed = false;
+  render();
+});
+
+document.getElementById('clearAllBtn').addEventListener('click', ()=>{
+  const today = new Date();
+  const sevenAgo = new Date(Date.now() - 7*24*60*60*1000);
+  state.dateRange = { label:"Last 7 days & today", from:sevenAgo, to:today };
+  state.reportBy = "month";
+  state.metrics = defaultMetricsFor("month");
+  state.metricSearch = { campaign:"", performance:"", videoaudio:"" };
+  state.advertisers=[]; state.insertionOrders=[]; state.campaigns=[]; state.groupBy=[];
+  state.reportPage = 1;
+  render();
+});
+
+function runReport(){ state.hasRunReport = true; state.filtersCollapsed = true; render(); }
+document.getElementById('generateBtn').addEventListener('click', ()=>{
+  if (state.groupBy.length===0){ document.getElementById('modalOverlay').classList.add('show'); return; }
+  runReport();
+});
+document.getElementById('modalGoBack').addEventListener('click', ()=> document.getElementById('modalOverlay').classList.remove('show'));
+document.getElementById('modalContinue').addEventListener('click', ()=>{
+  document.getElementById('modalOverlay').classList.remove('show');
+  runReport();
+});
+
+document.getElementById('metricsBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  const panel = document.getElementById('metricsPanel');
+  const trigger = document.getElementById('metricsBtn');
+  const willOpen = !panel.classList.contains('show');
+  closeAllDropdowns(willOpen ? panel.id : null);
+  if (willOpen) openPortalPanel(panel, trigger); else panel.classList.remove('show');
+});
+document.getElementById('downloadBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  const panel = document.getElementById('downloadPanel');
+  const trigger = document.getElementById('downloadBtn');
+  const willOpen = !panel.classList.contains('show');
+  closeAllDropdowns(willOpen ? panel.id : null);
+  if (willOpen) openPortalPanel(panel, trigger); else panel.classList.remove('show');
+});
+document.getElementById('metricsPanel').addEventListener('click', e=>e.stopPropagation());
+document.getElementById('downloadPanel').addEventListener('click', e=>e.stopPropagation());
+
+document.getElementById('reportPrevBtn').addEventListener('click', ()=>{
+  if (state.reportPage > 1){ state.reportPage -= 1; renderTable(); }
+});
+document.getElementById('reportNextBtn').addEventListener('click', ()=>{
+  const rk = reportByToReportsKey[state.reportBy];
+  const dims = DIMENSION_VALUES[rk] || [];
+  const totalPages = Math.max(1, Math.ceil(dims.length / REPORT_ROWS_PER_PAGE));
+  if (state.reportPage < totalPages){ state.reportPage += 1; renderTable(); }
+});
+
+function handleDownload(fmt){
+  const rk = reportByToReportsKey[state.reportBy];
+  const report = REPORTS[rk] || REPORTS.month;
+  const dims = DIMENSION_VALUES[rk] || [];
+  const metrics = getDisplayedMetrics();
+  const cols = [report.by, ...metrics];
+
+  if (fmt !== 'csv'){
+    alert(`${fmt.toUpperCase()} export isn't wired up in this preview yet — exporting CSV instead.`);
+  }
+  const rows = [cols];
+  dims.forEach((dim,index)=>{ rows.push([dim, ...metrics.map(m=>getMetricValue(m,index))]); });
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `apptomizer-${rk}-report.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>

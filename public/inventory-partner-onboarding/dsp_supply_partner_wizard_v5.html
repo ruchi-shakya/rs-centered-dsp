@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create Inventory Partner — Enterprise Wizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #ffffff;
+    --line: #dde7f5;
+    --line-soft: #ebf1fa;
+    --soft: #f7faff;
+    --text: #0e1b2e;
+    --muted: #66798f;
+    --muted-light: #94a4ba;
+    --blue: #2563eb;
+    --blue-dark: #1d4fc4;
+    --blue-soft: #eef5ff;
+    --blue-mid: #d3e6ff;
+    --green: #0c9d63;
+    --green-soft: #e7f9f0;
+    --green-mid: #a4e8c8;
+    --amber: #a8690f;
+    --amber-soft: #fff7e8;
+    --amber-mid: #fadd9c;
+    --purple: #7c3aed;
+    --purple-soft: #f4eeff;
+    --purple-mid: #ddccff;
+    --red: #d62828;
+    --red-soft: #fef1f1;
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 22px;
+    --shadow-sm: 0 1px 3px rgba(20,35,60,.05);
+    --shadow: 0 18px 46px rgba(41,72,107,.10);
+    --transition: 150ms cubic-bezier(.4,0,.2,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 100%; margin: 0 auto; }
+
+  /* ── Top header ── */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 22px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    background: var(--blue-soft); border: 1px solid var(--blue-mid); border-radius: 999px;
+    color: var(--blue); font-weight: 700; font-size: 11.5px; letter-spacing: .03em;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  h1 { font-size: 25px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 14px; max-width: 640px; }
+
+  .top-actions { display: flex; gap: 10px; flex-shrink: 0; padding-top: 2px; }
+  .btn {
+    padding: 11px 18px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+    font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit;
+    background: #fff; color: var(--text);
+    transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost { background: #fff; border: 1px solid var(--line); color: var(--muted); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--blue), #4f8ef7); color: #fff; border: none;
+    box-shadow: 0 4px 14px rgba(37,99,235,.30);
+  }
+  .btn.primary:hover { box-shadow: 0 6px 18px rgba(37,99,235,.4); }
+
+  /* ── Layout ── */
+  .layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 8px 26px rgba(41,72,107,.06); overflow: visible; }
+
+  .section { padding: 24px 26px; border-bottom: 1px solid var(--line-soft); }
+  .section:last-child { border-bottom: none; }
+  .section-eyebrow {
+    display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 11px;
+    font-weight: 800; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .section h2 { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 4px; }
+  .section .desc { color: var(--muted); font-size: 13px; margin-bottom: 18px; max-width: 700px; }
+
+  /* ── Grids ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 980px) {
+    .grid2, .grid3, .grid4 { grid-template-columns: 1fr 1fr; }
+    .layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) { .grid2, .grid3, .grid4 { grid-template-columns: 1fr; } }
+
+  .field label {
+    display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+    color: var(--muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: .04em;
+  }
+  .field .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted-light); font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .reconciliation-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .reconciliation-row .select {
+    flex: 1;
+    min-width: 0;
+  }
+  .reconciliation-row .single-select {
+    flex: 1;
+    min-width: 0;
+  }
+  .reconciliation-row .input {
+    width: 108px;
+    flex-shrink: 0;
+  }
+  .req { color: var(--red); font-weight: 800; }
+
+  .input, .select, .textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 13px;
+    background: #fff; font-family: inherit; font-size: 13.5px; color: var(--text);
+    transition: border-color var(--transition), box-shadow var(--transition); outline: none;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.10); }
+  .select {
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%2366798f' d='M5 6.8 1.1 2.9h7.8z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 30px;
+  }
+  .select.placeholder {
+    color: var(--muted-light);
+    font-weight: 500;
+  }
+  .multi-select {
+    position: relative;
+  }
+  .multi-select-trigger {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: border-color var(--transition), box-shadow var(--transition);
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .multi-select-trigger:focus,
+  .multi-select.open .multi-select-trigger {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+  }
+  .multi-select-value {
+    min-width: 0;
+    color: var(--muted-light);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .multi-select.has-value .multi-select-value {
+    color: var(--text);
+  }
+  .single-select .multi-select-value {
+    color: var(--text);
+  }
+  .single-select .multi-select-value.placeholder {
+    color: var(--muted-light);
+    font-weight: 500;
+  }
+  .multi-select-caret {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: rotate(45deg) translateY(-1px);
+    transition: transform var(--transition);
+  }
+  .multi-select.open .multi-select-caret {
+    transform: rotate(-135deg) translateY(0);
+  }
+  .support-multi-select .multi-select-caret {
+  }
+  .support-multi-select .multi-select-value {
+    font-weight: 500;
+  }
+  .multi-select-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 80;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 10px;
+    display: none;
+    max-height: 260px;
+    overflow: auto;
+  }
+  .support-menu {
+    max-height: 320px;
+  }
+  .multi-select-search {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0 12px;
+    margin-bottom: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .multi-select-search:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+  }
+  .multi-select-menu.compliance-popover {
+    max-height: 320px;
+    overflow: auto;
+    left: auto;
+    right: 0;
+    width: 290px;
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
+  .multi-select.open { z-index: 90; }
+  .multi-select.open .multi-select-menu { display: block; }
+  .multi-select-group {
+    padding: 4px 2px 8px;
+  }
+  .multi-select-group-title {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+    padding: 6px 8px 4px;
+  }
+  .multi-select-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .multi-select-option:hover { background: var(--soft); }
+  .multi-select-option input {
+    width: 13px;
+    height: 13px;
+    accent-color: var(--blue);
+    flex-shrink: 0;
+  }
+  .multi-select-hint {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 35;
+    display: none;
+    max-width: 100%;
+    background: #0d1726;
+    color: #e8edf6;
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+  .multi-select:hover .multi-select-hint { display: block; }
+  .multi-select-hint strong {
+    display: block;
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #7da3f0;
+    margin-bottom: 6px;
+  }
+  .single-select {
+    position: relative;
+  }
+  .single-select-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 80;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 8px;
+    display: none;
+    max-height: 260px;
+    overflow: auto;
+  }
+  .single-select.open { z-index: 90; }
+  .single-select.open .single-select-menu { display: block; }
+  .single-select-option {
+    display: block;
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .single-select-option:hover { background: var(--soft); color: var(--text); }
+  .textarea { min-height: 70px; resize: vertical; font-family: 'DM Mono', monospace; font-size: 12.5px; line-height: 1.6; }
+  .input[readonly], .select[disabled] { background: var(--soft); color: var(--muted); cursor: not-allowed; }
+
+  /* ── Checks (pill multi-select) ── */
+  .checks { display: flex; flex-wrap: wrap; gap: 9px; }
+  .check {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line);
+    border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: var(--text);
+    cursor: pointer; transition: background var(--transition), border-color var(--transition), color var(--transition); user-select: none;
+  }
+  .check:hover { border-color: var(--blue-mid); }
+  .check input { accent-color: var(--blue); width: 13px; height: 13px; cursor: pointer; }
+  .check:has(input:checked) { background: var(--blue-soft); border-color: var(--blue-mid); color: var(--blue-dark); }
+
+  /* ── Dynamic billing panels ── */
+  .dynamic-billing { display: none; animation: fadeIn .18s ease; }
+  .dynamic-billing.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .billing-panel-head { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
+  .billing-panel-head h3 { font-size: 15.5px; font-weight: 700; }
+  .billing-panel-sub { color: var(--muted); font-size: 12.5px; margin-bottom: 16px; }
+
+  /* ── AI help icon + tooltip ── */
+  .ai-help {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-mid);
+    color: var(--amber);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ai-help svg { display: block; }
+  .ai-help .tooltip {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 10px);
+    transform: translateY(-50%);
+    width: 280px;
+    background: #fff9ef;
+    color: #7d4a00;
+    border: 1px solid #f0d29b;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.55;
+    text-transform: none;
+    letter-spacing: 0;
+    z-index: 20;
+    box-shadow: var(--shadow);
+  }
+  .ai-help .tooltip::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-right-color: #f0d29b;
+  }
+  .ai-help:hover .tooltip, .ai-help.open .tooltip { display: block; }
+  .reconciliation-help .tooltip {
+    left: auto;
+    right: calc(100% + 10px);
+    transform: translateY(-50%);
+    width: 260px;
+  }
+  .reconciliation-help .tooltip::before {
+    left: auto;
+    right: -12px;
+    border-right-color: transparent;
+    border-left-color: #f0d29b;
+  }
+  @media (max-width: 640px) {
+    .ai-help .tooltip { left: auto; right: 0; top: calc(100% + 8px); transform: none; width: 240px; }
+    .ai-help .tooltip::before { display: none; }
+  }
+
+  /* ── Formula box ── */
+  .formula-box {
+    background: #0d1726; color: #e8edf6; border-radius: var(--radius); padding: 18px 20px;
+    font-family: 'DM Mono', monospace; font-size: 13px; line-height: 1.7;
+  }
+  .formula-box .label { color: #7da3f0; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; display: block; }
+  .formula-box .formula-line { color: #fff; font-weight: 500; word-break: break-word; }
+  .formula-box .formula-note { color: #93a3c0; font-size: 12px; margin-top: 10px; }
+
+  /* ── Partner-type guidance banner ── */
+  .guidance-banner {
+    display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius-sm);
+    background: var(--purple-soft); border: 1px solid var(--purple-mid); margin-bottom: 18px;
+  }
+  .guidance-banner svg { flex-shrink: 0; margin-top: 2px; }
+  .guidance-banner .gtext strong { display: block; font-size: 13px; color: var(--purple); margin-bottom: 3px; }
+  .guidance-banner .gtext span { font-size: 12.5px; color: #5b3aa8; line-height: 1.5; }
+
+  /* ── Sidebar ── */
+  .side-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 20px; position: sticky; top: 28px; }
+  .side-card h4 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 14px; }
+  .step {
+    display: flex; gap: 12px; padding: 12px 13px; border-radius: var(--radius-sm); margin-bottom: 8px;
+    background: var(--soft); border: 1px solid transparent; transition: background var(--transition), border-color var(--transition);
+  }
+  .step.current { background: var(--blue-soft); border-color: var(--blue-mid); }
+  .step .no {
+    width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--line); color: var(--muted); font-weight: 800; font-size: 12px; flex-shrink: 0;
+  }
+  .step.current .no { background: var(--blue); color: #fff; }
+  .step.done .no { background: var(--green); color: #fff; }
+  .step .step-text strong { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .step .step-text span { font-size: 11.5px; color: var(--muted); }
+
+  .side-note { margin-top: 18px; padding: 14px; border-radius: var(--radius-sm); background: var(--amber-soft); border: 1px solid var(--amber-mid); font-size: 12px; color: var(--amber); line-height: 1.5; }
+  .side-note strong { display: block; margin-bottom: 4px; color: #8a560c; }
+
+  .side-snapshot { margin-top: 16px; padding: 14px; border-radius: var(--radius-sm); background: var(--soft); border: 1px solid var(--line); }
+  .side-snapshot h5 { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 10px; }
+  .snap-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 12.5px; border-bottom: 1px solid var(--line-soft); }
+  .snap-row:last-child { border-bottom: none; }
+  .snap-row span { color: var(--muted); }
+  .snap-row b { color: var(--text); font-weight: 700; text-align: right; }
+
+  /* ── Compliance status rows ── */
+  .compliance-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .compliance-row:last-child { border-bottom: none; }
+  .compliance-row .ctext strong { display: block; font-size: 13px; font-weight: 600; }
+  .compliance-help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-mid);
+    color: var(--amber);
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-left: 6px;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .compliance-help .tooltip {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 10px);
+    transform: translateY(-50%);
+    width: 280px;
+    background: #fff9ef;
+    color: #7d4a00;
+    border: 1px solid #f0d29b;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.55;
+    text-transform: none;
+    letter-spacing: 0;
+    z-index: 20;
+    box-shadow: var(--shadow);
+  }
+  .compliance-help .tooltip::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-right-color: #f0d29b;
+  }
+  .compliance-help:hover .tooltip, .compliance-help.open .tooltip { display: block; }
+  @media (max-width: 640px) {
+    .compliance-help .tooltip { left: auto; right: 0; top: calc(100% + 8px); transform: none; width: 240px; }
+    .compliance-help .tooltip::before { display: none; }
+  }
+  .compliance-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+  .compliance-label strong {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    line-height: 1.3;
+  }
+  .compliance-stack { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 170px; }
+  .compliance-url { width: 100%; padding-top: 11px; padding-bottom: 11px; }
+  .compliance-row.file { align-items: flex-start; }
+  .compliance-row.file .ctext { flex: 0 0 50%; max-width: 50%; }
+  .compliance-row.file .compliance-stack { width: 170px; flex-shrink: 0; }
+
+  .contract-upload {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .contract-dropzone {
+    border: 1px dashed var(--blue-mid);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    background: var(--soft);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .contract-dropzone.dragover {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+  }
+  .contract-dropzone-title {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 320px;
+  }
+  .contract-dropzone-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .contract-file-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .contract-file-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .contract-delete-btn {
+    border-color: #f2b6b6;
+    color: var(--red);
+  }
+  .contract-delete-btn:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+  }
+  .contract-delete-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #f2b6b6;
+    background: #fff;
+    color: var(--red);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .contract-delete-icon:hover {
+    background: var(--red-soft);
+    border-color: var(--red);
+  }
+
+  .info-strip {
+    display: flex; gap: 10px; padding: 12px 14px; background: var(--blue-soft); border: 1px solid var(--blue-mid);
+    border-radius: var(--radius-sm); font-size: 12.5px; color: var(--blue-dark); margin-bottom: 18px; align-items: flex-start;
+  }
+  .info-strip svg { flex-shrink: 0; margin-top: 1px; }
+
+  .model-select-row { display: flex; align-items: flex-end; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="top">
+    <div>
+      <h2 class="text-[20px] font-semibold tracking-tight text-slate-950">Create Inventory Partner</h2>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- ───────── MAIN COLUMN ───────── -->
+    <div>
+      <div class="card">
+
+        <!-- 1. Partner Profile -->
+        <div class="section" id="sec-profile">
+          <h2>Partner Profile</h2>
+
+          <div class="grid3">
+            <div class="field">
+              <label>Partner Name <span class="req">*</span></label>
+              <input class="input" id="partnerName" placeholder="e.g. Company Name">
+            </div>
+            <div class="field">
+              <label>Legal Entity Name <span class="req">*</span></label>
+              <input class="input" id="legalEntityName" placeholder="e.g. Company Name, Inc.">
+            </div>
+            <div class="field">
+              <label>Account Manager <span class="req">*</span></label>
+              <input class="input" id="accountManager" placeholder="e.g. Jane Doe">
+            </div>
+          </div>
+
+          <div class="grid3" style="margin-top:14px">
+            <div class="field">
+              <label>Business Email <span class="req">*</span></label>
+              <input class="input" id="businessEmail" type="email" placeholder="e.g. business@company.com">
+            </div>
+            <div class="field">
+              <label>Technical Contact Email</label>
+              <input class="input" id="technicalEmail" type="email" placeholder="e.g., tech@company.com">
+            </div>
+            <div class="field">
+              <label>Supported Regions</label>
+              <div class="multi-select" id="supportedRegions">
+                <button type="button" class="multi-select-trigger" id="supportedRegionsTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="supportedRegionsValue">Select regions</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu" id="supportedRegionsMenu" role="listbox" aria-multiselectable="true">
+                  <label class="multi-select-option"><input type="checkbox" value="NORTH AMERICA"> NORTH AMERICA</label>
+                  <label class="multi-select-option"><input type="checkbox" value="LATAM"> LATAM</label>
+                  <label class="multi-select-option"><input type="checkbox" value="EU"> EU</label>
+                  <label class="multi-select-option"><input type="checkbox" value="UK"> UK</label>
+                  <label class="multi-select-option"><input type="checkbox" value="MENA"> MENA</label>
+                  <label class="multi-select-option"><input type="checkbox" value="APAC"> APAC</label>
+                  <label class="multi-select-option"><input type="checkbox" value="INDIA"> INDIA</label>
+                  <label class="multi-select-option"><input type="checkbox" value="GLOBAL"> GLOBAL</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Supply & Deal Support -->
+        <div class="section" id="sec-supply">
+          <h2>Supply &amp; Deal Support</h2>
+
+          <div class="grid3">
+            <div class="field">
+              <label>Inventory Environments</label>
+              <div class="multi-select support-multi-select" id="envSelect">
+                <button type="button" class="multi-select-trigger" id="envSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="envSelectValue">Select Inventory Environments</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu support-menu" id="envSelectMenu" role="listbox" aria-multiselectable="true">
+                  <input class="multi-select-search" id="envSelectSearch" type="search" placeholder="Search Inventory Environments">
+                  <label class="multi-select-option"><input type="checkbox" value="Desktop Web"> Desktop Web</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Mobile Web"> Mobile Web</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Mobile App"> Mobile App</label>
+                  <label class="multi-select-option"><input type="checkbox" value="CTV"> CTV</label>
+                  <label class="multi-select-option"><input type="checkbox" value="OTT"> OTT</label>
+                  <label class="multi-select-option"><input type="checkbox" value="DOOH"> DOOH</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Digital Audio"> Digital Audio</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Retail Media"> Retail Media</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Gaming"> Gaming</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Audio Streaming"> Audio Streaming</label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Inventory Type</label>
+              <div class="multi-select support-multi-select" id="typeSelect">
+                <button type="button" class="multi-select-trigger" id="typeSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="typeSelectValue">Select Inventory Type</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu support-menu" id="typeSelectMenu" role="listbox" aria-multiselectable="true">
+                  <input class="multi-select-search" id="typeSelectSearch" type="search" placeholder="Search Inventory Type">
+                  <label class="multi-select-option"><input type="checkbox" value="Display"> Display</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Video"> Video</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Native"> Native</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Audio"> Audio</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Rich Media"> Rich Media</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Interstitial"> Interstitial</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Rewarded"> Rewarded</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Sponsored Content"> Sponsored Content</label>
+                  <label class="multi-select-option"><input type="checkbox" value="CTV"> CTV</label>
+                  <label class="multi-select-option"><input type="checkbox" value="In-App"> In-App</label>
+                  <label class="multi-select-option"><input type="checkbox" value="DOOH"> DOOH</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Retail Media"> Retail Media</label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Creative Placements</label>
+              <div class="multi-select support-multi-select" id="placementSelect">
+                <button type="button" class="multi-select-trigger" id="placementSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="placementSelectValue">Select Creative Placements</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu support-menu" id="placementSelectMenu" role="listbox" aria-multiselectable="true">
+                  <input class="multi-select-search" id="placementSelectSearch" type="search" placeholder="Search Creative Placements">
+                  <label class="multi-select-option"><input type="checkbox" value="Banner"> Banner</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Rich Media"> Rich Media</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Native"> Native</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Native Video"> Native Video</label>
+                  <label class="multi-select-option"><input type="checkbox" value="In-Stream Video"> In-Stream Video</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Out-Stream Video"> Out-Stream Video</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Interstitial"> Interstitial</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Rewarded Video"> Rewarded Video</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Audio"> Audio</label>
+                  <label class="multi-select-option"><input type="checkbox" value="CTV Video"> CTV Video</label>
+                  <label class="multi-select-option"><input type="checkbox" value="CTV Ad Pod"> CTV Ad Pod</label>
+                  <label class="multi-select-option"><input type="checkbox" value="OTT Video"> OTT Video</label>
+                  <label class="multi-select-option"><input type="checkbox" value="OTT Ad Pod"> OTT Ad Pod</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Native In-feed"> Native In-feed</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Native Content-Rec"> Native Content-Rec</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Instream Audio"> Instream Audio</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- 2. Commercial Setup -->
+        <div class="section" id="sec-commercial">
+          <h2>Partner Type &amp; Billing Model</h2>
+
+          <div class="field">
+            <div class="model-select-row">
+              <div style="flex:1">
+                <label>Partner Type</label>
+                <div class="single-select" id="partnerTypeControl">
+                  <button type="button" class="multi-select-trigger" id="partnerTypeTrigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="multi-select-value placeholder" id="partnerTypeValue">Select Partner</span>
+                    <span class="multi-select-caret" aria-hidden="true"></span>
+                  </button>
+                  <div class="single-select-menu" id="partnerTypeMenu" role="listbox">
+                    <div class="single-select-option" data-value="ssp">SSP</div>
+                    <div class="single-select-option" data-value="exchange">Ad Exchange</div>
+                    <div class="single-select-option" data-value="adnetwork">Ad Network</div>
+                    <div class="single-select-option" data-value="reseller">Reseller</div>
+                    <div class="single-select-option" data-value="mediation">Mediation Platform</div>
+                    <div class="single-select-option" data-value="publisher">Direct Publisher</div>
+                    <div class="single-select-option" data-value="wrapper">Header-Bidding Wrapper</div>
+                    <div class="single-select-option" data-value="ctv">CTV</div>
+                    <div class="single-select-option" data-value="ott">OTT</div>
+                    <div class="single-select-option" data-value="oem">OEM</div>
+                  </div>
+                </div>
+                <select id="partnerType" hidden tabindex="-1" aria-hidden="true">
+                  <option value="" selected>Select Partner</option>
+                  <option value="ssp">SSP</option>
+                  <option value="exchange">Ad Exchange</option>
+                  <option value="adnetwork">Ad Network</option>
+                  <option value="reseller">Reseller</option>
+                  <option value="mediation">Mediation Platform</option>
+                  <option value="publisher">Direct Publisher</option>
+                  <option value="wrapper">Header-Bidding Wrapper</option>
+                  <option value="ctv">CTV</option>
+                  <option value="ott">OTT</option>
+                  <option value="oem">OEM</option>
+                </select>
+              </div>
+              <div style="flex:1">
+                <label>Billing Model</label>
+                <select class="select placeholder" id="billingModel" onchange="onBillingModelChange()">
+                  <option value="" disabled selected hidden>Select Model</option>
+                  <option value="revenue">Revenue Share</option>
+                  <option value="net">Net Revenue</option>
+                  <option value="gross">Gross Revenue</option>
+                  <option value="fixed">Fixed CPM</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid3" style="margin-top:14px">
+            <div class="field">
+                <label>Settlement Currency</label>
+                <select class="select" id="settlementCurrency"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option></select>
+              </div>
+              <div class="field">
+                <label>Payment Terms</label>
+                <select class="select" id="paymentTerms"><option>Net 30</option><option>Net 45</option><option>Net 60</option><option>Net 90</option><option>Prepaid</option></select>
+              </div>
+              <div class="field">
+                <label>Reconciliation Window
+                  <span class="ai-help reconciliation-help" tabindex="0" onclick="this.classList.toggle('open')">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                    <span class="tooltip">Time allowed to dispute discrepancies before final settlement.</span>
+                  </span>
+                </label>
+                <div class="reconciliation-row">
+                  <select class="select" id="reconciliationWindow"><option>T+30 days</option><option>T+45 days</option><option>T+60 days</option><option>Custom</option></select>
+                  <input class="input" id="reconciliationDays" type="number" min="1" placeholder="Days" hidden>
+                </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Dynamic billing detail panels -->
+        <div class="section">
+
+          <!-- Revenue Share -->
+          <div class="dynamic-billing" id="billing-revenue">
+            <div class="billing-panel-head">
+              <h3>Revenue Share Terms</h3>
+              <span class="ai-help" tabindex="0" onclick="this.classList.toggle('open')">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span class="tooltip">Standard split of monetized revenue between platform and supply partner — typical for SSPs and ad exchanges aggregating auction demand.</span>
+              </span>
+            </div>
+            <div class="grid4">
+              <div class="field">
+                <label>Revenue Share Basis</label>
+                <select class="select" id="revenueShareBasis" hidden tabindex="-1" aria-hidden="true">
+                  <option>Net Revenue</option>
+                  <option>Gross Revenue</option>
+                  <option>Collected Revenue</option>
+                </select>
+              </div>
+              <div class="field"><label>Partner Share %</label><input class="input" id="partnerSharePercent" placeholder="e.g. 70"></div>
+              <div class="field"><label>Platform Share %</label><input class="input" id="platformSharePercent" placeholder="e.g. 30"></div>
+              <div class="field"><label>Minimum Guarantee (Optional)</label><input class="input" id="minimumGuarantee" placeholder="e.g. $5,000/mo"></div>
+            </div>
+            <div class="field" style="margin-top:14px">
+              <label>Deductions Applied Before Share Split</label>
+              <textarea class="textarea" id="revenueDeductions" placeholder="e.g. IVT adjustments, credit notes, data costs, chargebacks"></textarea>
+            </div>
+          </div>
+
+          <!-- Net Revenue -->
+          <div class="dynamic-billing" id="billing-net">
+            <div class="billing-panel-head">
+              <h3>Net Revenue Terms</h3>
+              <span class="ai-help" tabindex="0" onclick="this.classList.toggle('open')">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span class="tooltip">Partner is paid on revenue remaining after platform, technology, data, and invalid-traffic deductions are applied to advertiser spend.</span>
+              </span>
+            </div>
+            <div class="grid3">
+              <div class="field">
+                <label>Net Revenue Definition</label>
+                <select class="select" id="netRevenueDefinition" hidden tabindex="-1" aria-hidden="true">
+                  <option>After Platform Fee</option>
+                  <option>After Platform + Tech Fee</option>
+                  <option>After Platform + Data Fee</option>
+                  <option>After IVT / Invalid Traffic Deductions</option>
+                  <option>Custom Waterfall</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Platform Fee Type</label>
+                <select class="select" id="platformFeeType" hidden tabindex="-1" aria-hidden="true"><option>Percentage of Spend</option><option>Fixed CPM</option></select>
+              </div>
+              <div class="field"><label>Platform Fee Value</label><input class="input" id="platformFeeValue" placeholder="e.g. 15% or $0.20 CPM"></div>
+            </div>
+            <div class="grid3" style="margin-top:14px">
+              <div class="field"><label>Technology Fee (Optional)</label><input class="input" id="technologyFee" placeholder="Fixed amount or CPM"></div>
+              <div class="field"><label>Data / Targeting Fee (Optional)</label><input class="input" id="targetingFee" placeholder="Fixed amount or CPM"></div>
+              <div class="field">
+                <label>IVT &amp; Dispute Deduction Rule</label>
+                <select class="select" id="ivtDeductionRule" hidden tabindex="-1" aria-hidden="true"><option>Deduct Before Settlement</option><option>Deduct After Settlement</option><option>Manual Review per Dispute</option></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gross Revenue -->
+          <div class="dynamic-billing" id="billing-gross">
+            <div class="billing-panel-head">
+              <h3>Gross Revenue Terms</h3>
+              <span class="ai-help" tabindex="0" onclick="this.classList.toggle('open')">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span class="tooltip">A flat take rate applied to the full billed media value before deductions. Common for resellers, ad networks, and aggregators operating on a markup margin over wholesale supply cost.</span>
+              </span>
+            </div>
+            <div class="grid4">
+              <div class="field">
+                <label>Gross Revenue Basis</label>
+                <select class="select" id="grossRevenueBasis" hidden tabindex="-1" aria-hidden="true">
+                  <option>Advertiser Spend (Gross Billed)</option>
+                  <option>Gross Billable Media</option>
+                  <option>Collected Gross Revenue</option>
+                </select>
+              </div>
+              <div class="field"><label>Platform Take Rate % / Margin %</label><input class="input" id="grossPlatformMargin" placeholder="e.g. 15"></div>
+              <div class="field"><label>Floor / Minimum CPM (Optional)</label><input class="input" id="grossMinimumCpm" placeholder="e.g. $0.50"></div>
+              <div class="field"><label>Tax Treatment</label><select class="select" id="grossTaxTreatment" hidden tabindex="-1" aria-hidden="true"><option>Tax Exclusive</option><option>Tax Inclusive</option></select></div>
+            </div>
+          </div>
+
+          <!-- Fixed CPM -->
+          <div class="dynamic-billing" id="billing-fixed">
+            <div class="billing-panel-head">
+              <h3>Fixed CPM Terms</h3>
+              <span class="ai-help" tabindex="0" onclick="this.classList.toggle('open')">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span class="tooltip">Used for direct insertion orders and programmatic guaranteed (PG) deals where price and volume are locked regardless of auction dynamics — typical for Publisher Direct, CTV, and OTT relationships.</span>
+              </span>
+            </div>
+            <div class="grid4">
+              <div class="field"><label>Fixed CPM Rate</label><input class="input" id="fixedCpmRate" placeholder="e.g. $1.20"></div>
+              <div class="field">
+                <label>CPM Measured On</label>
+                <select class="select" id="cpmMeasuredOn" hidden tabindex="-1" aria-hidden="true">
+                  <option>Billable Impressions</option>
+                  <option>Served Impressions</option>
+                  <option>Verified / Viewable Impressions</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Inventory Type</label>
+                <select class="select" id="fixedInventoryType" hidden tabindex="-1" aria-hidden="true">
+                  <option>Display</option>
+                  <option>Video</option>
+                  <option>Native</option>
+                  <option>Audio</option>
+                  <option>Rich Media</option>
+                  <option>Interstitial</option>
+                  <option>Rewarded</option>
+                  <option>Sponsored Content</option>
+                  <option>CTV</option>
+                  <option>In-App</option>
+                  <option>DOOH</option>
+                  <option>Retail Media</option>
+                </select>
+              </div>
+              <div class="field"><label>Volume Commitment (Optional)</label><input class="input" id="volumeCommitment" placeholder="e.g. 5,000,000 impressions"></div>
+            </div>
+          </div>
+
+          <!-- Hybrid -->
+          <div class="dynamic-billing" id="billing-hybrid">
+            <div class="billing-panel-head">
+              <h3>Hybrid Terms</h3>
+              <span class="ai-help" tabindex="0" onclick="this.classList.toggle('open')">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span class="tooltip">Combines a primary model with a secondary CPM floor or minimum guarantee — the standard structure for OEM/CTV exclusivity deals where high-scale inventory carries a guaranteed payout regardless of fill.</span>
+              </span>
+            </div>
+            <div class="grid3">
+              <div class="field">
+                <label>Primary Model</label>
+                <select class="select" id="hybridPrimaryModel"><option>Revenue Share</option><option>Net Revenue</option><option>Fixed CPM</option></select>
+              </div>
+              <div class="field"><label>Secondary Value (Floor / Fee / Guarantee)</label><input class="input" id="hybridSecondaryValue" placeholder="e.g. $0.40 CPM floor or $50,000/mo MG"></div>
+              <div class="field">
+                <label>Settlement Rule</label>
+                <select class="select" id="hybridSettlementRule"><option>Greater of the Two</option><option>Lesser of the Two</option><option>Custom Rule</option></select>
+              </div>
+            </div>
+            <div class="grid3" style="margin-top:14px">
+              <div class="field"><label>Exclusivity</label><select class="select" id="hybridExclusivity"><option>Exclusive Supply</option><option>Non-Exclusive</option><option>Category Exclusive</option></select></div>
+              <div class="field"><label>Contract Term / Lock-in</label><input class="input" id="hybridContractTerm" placeholder="e.g. 12 months"></div>
+              <div class="field"><label>Device / OS Scale (Optional)</label><input class="input" id="hybridDeviceScale" placeholder="e.g. 500M MAU"></div>
+            </div>
+            <div class="field" style="margin-top:14px">
+              <label>Commercial Logic Notes</label>
+              <textarea class="textarea" id="hybridCommercialNotes" placeholder="Describe how the primary and secondary terms interact at settlement"></textarea>
+            </div>
+          </div>
+
+          <!-- Managed Service -->
+          <div class="dynamic-billing" id="billing-managed">
+            <div class="billing-panel-head">
+              <h3>Managed Service Fee Terms</h3>
+              <span class="ai-help" tabindex="0" onclick="this.classList.toggle('open')">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                <span class="tooltip">An operational/service fee for managing campaigns on behalf of advertiser clients — billed independently of how the underlying media is monetized. Standard for Agencies.</span>
+              </span>
+            </div>
+            <div class="grid3">
+              <div class="field">
+                <label>Service Fee Type</label>
+                <select class="select" id="managedServiceFeeType"><option>Percentage of Managed Spend</option><option>Fixed Monthly Fee</option><option>Fixed CPM</option></select>
+              </div>
+              <div class="field"><label>Service Fee Value</label><input class="input" id="managedServiceFeeValue" placeholder="e.g. 12% or $500/mo"></div>
+              <div class="field"><label>One-Time Setup Fee (Optional)</label><input class="input" id="managedSetupFee" placeholder="e.g. $1,000"></div>
+            </div>
+            <div class="grid3" style="margin-top:14px">
+              <div class="field"><label>Quarterly Spend Threshold for Fee Discount</label><input class="input" id="managedQuarterlyThreshold" placeholder="Optional, e.g. $250,000/quarter"></div>
+              <div class="field"><label>Billed Through</label><select class="select" id="billedThrough"><option>DSP-Consolidated Billing</option><option>Direct Invoice to Agency</option></select></div>
+              <div class="field"><label>Joint Business Plan (JBP)</label><select class="select" id="jointBusinessPlan"><option>None</option><option>In Place</option><option>Under Negotiation</option></select></div>
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- 3. Technical Integration -->
+        <div class="section" id="sec-technical">
+          <h2>Technical Integration</h2>
+
+          <div class="grid3">
+            <div class="field">
+              <label>OpenRTB Protocol Version</label>
+              <div class="single-select" id="openRtbVersionControl">
+                <button type="button" class="multi-select-trigger" id="openRtbVersionTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value placeholder" id="openRtbVersionValue">Select Protocol Version</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="single-select-menu" id="openRtbVersionMenu" role="listbox">
+                  <div class="single-select-option" data-value="OpenRTB 2.0">OpenRTB 2.0</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.1">OpenRTB 2.1</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.2">OpenRTB 2.2</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.3">OpenRTB 2.3</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.3.1">OpenRTB 2.3.1</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.4">OpenRTB 2.4</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.5">OpenRTB 2.5</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.5.1">OpenRTB 2.5.1</div>
+                  <div class="single-select-option" data-value="OpenRTB 2.6">OpenRTB 2.6</div>
+                  <div class="single-select-option" data-value="OpenRTB 3.0">OpenRTB 3.0</div>
+                </div>
+              </div>
+            </div>
+            <div class="field"><label>Seat ID</label><input class="input" id="seatId" placeholder="e.g. 100482"></div>
+            <div class="field">
+              <label>Datacenter Regions</label>
+              <div class="multi-select" id="datacenterRegions">
+                <button type="button" class="multi-select-trigger" id="datacenterRegionsTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="datacenterRegionsValue">Select regions</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu" id="datacenterRegionsMenu" role="listbox" aria-multiselectable="true">
+                  <label class="multi-select-option"><input type="checkbox" value="US East"> US East</label>
+                  <label class="multi-select-option"><input type="checkbox" value="US West"> US West</label>
+                  <label class="multi-select-option"><input type="checkbox" value="EU West"> EU West</label>
+                  <label class="multi-select-option"><input type="checkbox" value="EU Central"> EU Central</label>
+                  <label class="multi-select-option"><input type="checkbox" value="UK South"> UK South</label>
+                  <label class="multi-select-option"><input type="checkbox" value="APAC Singapore"> APAC Singapore</label>
+                  <label class="multi-select-option"><input type="checkbox" value="APAC Tokyo"> APAC Tokyo</label>
+                  <label class="multi-select-option"><input type="checkbox" value="APAC Mumbai"> APAC Mumbai</label>
+                  <label class="multi-select-option"><input type="checkbox" value="MENA UAE"> MENA UAE</label>
+                  <label class="multi-select-option"><input type="checkbox" value="AU Sydney"> AU Sydney</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Middle East"> Middle East</label>
+                  <label class="multi-select-option"><input type="checkbox" value="LATAM São Paulo"> LATAM São Paulo</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Global"> Global</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid3" style="margin-top:14px">
+            <div class="field"><label>QPS Limit (Queries per Second)</label><input class="input" id="qpsLimit" placeholder="e.g. 5000"></div>
+            <div class="field"><label>Timeout Limit (ms)</label><input class="input" id="timeoutLimit" placeholder="e.g. 150"></div>
+            <div class="field"><label>Performance Postback URL</label><input class="input" id="performancePostbackUrl" placeholder="https://ssp.example.com/postback (optional — relays MMP conversion callbacks)"></div>
+          </div>
+          <div class="grid3" style="margin-top:14px">
+            <div class="field">
+              <label>Auction &amp; Billing Signals</label>
+              <div class="multi-select" id="billingSignals">
+                <button type="button" class="multi-select-trigger" id="billingSignalsTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="billingSignalsValue">Select signals</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu" id="billingSignalsMenu" role="listbox" aria-multiselectable="true">
+                  <label class="multi-select-option"><input type="checkbox" value="NURL Support"> NURL Support</label>
+                  <label class="multi-select-option"><input type="checkbox" value="BURL Support"> BURL Support</label>
+                  <label class="multi-select-option"><input type="checkbox" value="ADM Support"> ADM Support</label>
+                  <label class="multi-select-option"><input type="checkbox" value="LURL Support"> LURL Support</label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Deal Types Supported</label>
+              <div class="multi-select" id="dealTypesSupported">
+                <button type="button" class="multi-select-trigger" id="dealTypesSupportedTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="dealTypesSupportedValue">Select deal types</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu" id="dealTypesSupportedMenu" role="listbox" aria-multiselectable="true">
+                  <label class="multi-select-option"><input type="checkbox" value="Open Auction (RTB)"> Open Auction (RTB)</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Private Marketplace (PMP)"> Private Marketplace (PMP)</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Preferred Deal (PD)"> Preferred Deal (PD)</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Programmatic Guaranteed (PG)"> Programmatic Guaranteed (PG)</label>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label>Creative Behaviours Supported</label>
+              <div class="multi-select" id="creativeBehavioursSupported">
+                <button type="button" class="multi-select-trigger" id="creativeBehavioursSupportedTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="creativeBehavioursSupportedValue">Select behaviours</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu" id="creativeBehavioursSupportedMenu" role="listbox" aria-multiselectable="true">
+                  <div class="multi-select-group">
+                    <div class="multi-select-group-title">Playback Behaviour</div>
+                    <label class="multi-select-option"><input type="checkbox" value="Auto Play"> Auto Play</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Click to Play"> Click to Play</label>
+                    <label class="multi-select-option"><input type="checkbox" value="User Initiated"> User Initiated</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Skippable"> Skippable</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Non-Skippable"> Non-Skippable</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Muted Start"> Muted Start</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Sound On"> Sound On</label>
+                  </div>
+                  <div class="multi-select-group">
+                    <div class="multi-select-group-title">Interactive Behaviour</div>
+                    <label class="multi-select-option"><input type="checkbox" value="Interactive"> Interactive</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Expandable"> Expandable</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Rich Media"> Rich Media</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Playable"> Playable</label>
+                  </div>
+                  <div class="multi-select-group">
+                    <div class="multi-select-group-title">Presentation Behaviour</div>
+                    <label class="multi-select-option"><input type="checkbox" value="Linear"> Linear</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Non-linear"> Non-linear</label>
+                  </div>
+                  <div class="multi-select-group">
+                    <div class="multi-select-group-title">Dynamic Behaviour</div>
+                    <label class="multi-select-option"><input type="checkbox" value="Dynamic Creative Optimization (DCO)"> Dynamic Creative Optimization (DCO)</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Dynamic Product Ads"> Dynamic Product Ads</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Sequential Messaging"> Sequential Messaging</label>
+                  </div>
+                  <div class="multi-select-group">
+                    <div class="multi-select-group-title">Commerce Behaviour</div>
+                    <label class="multi-select-option"><input type="checkbox" value="Shoppable Ads"> Shoppable Ads</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Product Carousel"> Product Carousel</label>
+                  </div>
+                  <div class="multi-select-group">
+                    <div class="multi-select-group-title">Native Behaviour</div>
+                    <label class="multi-select-option"><input type="checkbox" value="Native Experience"> Native Experience</label>
+                    <label class="multi-select-option"><input type="checkbox" value="Sponsored Content"> Sponsored Content</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Compliance -->
+        <div class="section" id="sec-compliance">
+          <h2>Supply Chain Transparency &amp; Compliance</h2>
+
+          <div class="grid3">
+            <div class="field">
+              <div class="compliance-label">
+                <strong>ads.txt</strong>
+                <span class="compliance-help"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tooltip">Lists exchanges authorized to sell a web publisher's inventory.</span></span>
+              </div>
+              <input class="input compliance-url" id="adsTxtUrl" placeholder="https://example.com/ads.txt">
+            </div>
+            <div class="field">
+              <div class="compliance-label">
+                <strong>app-ads.txt</strong>
+                <span class="compliance-help"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tooltip">Equivalent authorization file for mobile app inventory.</span></span>
+              </div>
+              <input class="input compliance-url" id="appAdsTxtUrl" placeholder="https://example.com/app-ads.txt">
+            </div>
+            <div class="field">
+              <div class="compliance-label">
+                <strong>sellers.json</strong>
+                <span class="compliance-help"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tooltip">Published by the partner to disclose all sellers and intermediaries they represent.</span></span>
+              </div>
+              <input class="input compliance-url" id="sellersJsonUrl" placeholder="https://example.com/sellers.json">
+            </div>
+          </div>
+
+          <div class="grid3" style="margin-top:14px">
+            <div class="field">
+              <div class="compliance-label">
+                <strong>SupplyChain (schain)</strong>
+                <span class="compliance-help"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tooltip">OpenRTB object tracing every intermediary in the bid request back to the publisher. Critical for resellers, ad networks, and exchanges with multiple hops.</span></span>
+              </div>
+              <select class="select placeholder" id="schainStatus">
+                <option value="" selected disabled hidden>Select SupplyChain Status</option>
+                <option>Supported — Complete Chain</option>
+                <option>Supported — Partial Chain</option>
+                <option>Not Supported</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="compliance-label">
+                <strong>Brand Safety / Verification</strong>
+                <span class="compliance-help"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tooltip">Third-party verification (IAS, DoubleVerify, etc.) accepted on bid requests.</span></span>
+              </div>
+              <select class="select placeholder" id="brandSafetyStatus">
+                <option value="" selected disabled hidden>Select Brand Safety Status</option>
+                <option>Supported</option>
+                <option>Not Supported</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="compliance-label">
+                <strong>Consent &amp; Privacy Signals (TCF / GPP)</strong>
+                <span class="compliance-help"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1l6 3v4c0 4-2.5 6.3-6 7-3.5-.7-6-3-6-7V4l6-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span class="tooltip">Supported privacy and consent frameworks used for compliance and user consent management.</span></span>
+              </div>
+              <div class="multi-select" id="privacySignals" style="min-width:170px; max-width: 290px;">
+                <button type="button" class="multi-select-trigger" id="privacySignalsTrigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="multi-select-value" id="privacySignalsValue">Select frameworks</span>
+                  <span class="multi-select-caret" aria-hidden="true"></span>
+                </button>
+                <div class="multi-select-menu compliance-popover" id="privacySignalsMenu" role="listbox" aria-multiselectable="true">
+                  <label class="multi-select-option"><input type="checkbox" value="Not Supported"> Not Supported</label>
+                  <label class="multi-select-option"><input type="checkbox" value="TCF 2.x (GDPR)"> TCF 2.x (GDPR)</label>
+                  <label class="multi-select-option"><input type="checkbox" value="GPP"> GPP</label>
+                  <label class="multi-select-option"><input type="checkbox" value="US Privacy"> US Privacy</label>
+                  <label class="multi-select-option"><input type="checkbox" value="COPPA"> COPPA</label>
+                  <label class="multi-select-option"><input type="checkbox" value="CCPA"> CCPA</label>
+                  <label class="multi-select-option"><input type="checkbox" value="LGPD"> LGPD</label>
+                  <label class="multi-select-option"><input type="checkbox" value="Others"> Others</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Operational -->
+        <div class="section" id="sec-operational">
+          <h2>Operational</h2>
+
+          <div class="grid2">
+            <div class="field">
+              <label>Notes</label>
+              <textarea class="textarea" id="operationalNotes" placeholder="This field should allow the Operations or Integration team to add internal notes related to the supply partner onboarding."></textarea>
+            </div>
+            <div class="field">
+              <label>Contract Documents</label>
+              <div class="contract-upload" id="contractUpload">
+                <input type="file" id="contractFileInput" accept=".pdf,.doc,.docx,image/*" hidden>
+                <div class="contract-dropzone" id="contractDropzone">
+                  <div class="contract-dropzone-title">Drag &amp; drop or browse — PDF, image, Word docx</div>
+                  <div class="contract-dropzone-actions">
+                    <button type="button" class="btn" id="contractBrowseBtn">Browse Files</button>
+                    <button type="button" class="contract-delete-icon" id="contractDeleteBtn" hidden aria-label="Delete contract document" title="Delete contract document">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3 4h10M6 4V3.25A1.25 1.25 0 0 1 7.25 2h1.5A1.25 1.25 0 0 1 10 3.25V4m-4 0h4m-6 0 .6 8.2A1.25 1.25 0 0 0 5.84 13h4.32a1.25 1.25 0 0 0 1.24-1.15L12 4M7 7v3m2-3v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="contract-file-name" id="contractFileName" hidden></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ── Billing model metadata ── */
+const modelMeta = {
+  revenue: { name: "Revenue Share" },
+  net: { name: "Net Revenue" },
+  gross: { name: "Gross Revenue" },
+  fixed: { name: "Fixed CPM" },
+  hybrid: { name: "Hybrid" },
+  managed: { name: "Managed Service Fee" }
+};
+
+/* ── Partner type → billing model rules ── */
+const partnerTypeConfig = {
+  ssp: {
+    label: "SSP",
+    title: "SSP — typical structure",
+    guidance: "SSPs are most commonly paid through revenue share or net revenue, reflecting their role representing publisher inventory and competing for demand across many buyers.",
+    allowed: ["revenue", "net"],
+    recommended: "revenue",
+    why: "An SSP's value is in yield optimization across many publishers — a revenue share aligns the SSP's incentive with maximizing the publisher's monetized revenue."
+  },
+  exchange: {
+    label: "Ad Exchange",
+    title: "Ad Exchange — typical structure",
+    guidance: "Ad exchanges are usually paid via revenue share on net or collected revenue, since they aggregate auction-cleared spend across many publishers rather than negotiating fixed rates.",
+    allowed: ["revenue", "net", "gross"],
+    recommended: "revenue",
+    why: "Exchanges aggregate spend across many publishers in real time — a flat percentage split is the only model that scales across that volume without manual negotiation per deal."
+  },
+  publisher: {
+    label: "Publisher Direct",
+    title: "Publisher Direct — typical structure",
+    guidance: "Direct publisher relationships are usually negotiated as a fixed CPM or programmatic guaranteed (PG) deal, since there's no SSP layer aggregating demand — price and volume are agreed upfront.",
+    allowed: ["fixed", "gross"],
+    recommended: "fixed",
+    why: "Without an SSP intermediary, pricing is negotiated directly — a fixed CPM (often via Programmatic Guaranteed) gives both sides certainty on rate and volume."
+  },
+  reseller: {
+    label: "Reseller",
+    title: "Reseller — typical structure",
+    guidance: "Resellers don't own the original inventory — they resell third-party supply at a markup, so gross revenue with a defined margin is the standard model, paired with full SupplyChain (schain) disclosure.",
+    allowed: ["gross", "net"],
+    recommended: "gross",
+    why: "Since a reseller is reselling someone else's inventory, gross revenue with a transparent take rate keeps the markup auditable — schain disclosure is essential to trace the original publisher."
+  },
+  adnetwork: {
+    label: "Ad Network",
+    title: "Ad Network — typical structure",
+    guidance: "Ad networks aggregate inventory from many smaller publishers and resell it at a markup, similar to resellers — gross revenue with a take rate is the standard, with net revenue used when fraud/quality filtering costs are deducted.",
+    allowed: ["gross", "net"],
+    recommended: "gross",
+    why: "Ad networks bundle inventory from many small publishers — a markup on gross billed media is the simplest way to monetize that aggregation while remaining auditable."
+  },
+  mediation: {
+    label: "Mediation Platform",
+    title: "Mediation Platform — typical structure",
+    guidance: "Mediation platforms typically route inventory across multiple demand sources, so a revenue share or net revenue agreement keeps compensation tied to the mediated yield.",
+    allowed: ["revenue", "net"],
+    recommended: "revenue",
+    why: "Mediation platforms add value by optimizing and routing demand — a revenue share keeps the compensation aligned with that mediated performance."
+  },
+  directPublisher: {
+    label: "Direct Publisher",
+    title: "Direct Publisher — typical structure",
+    guidance: "Direct publisher relationships are usually negotiated as a fixed CPM or gross revenue model, since there is no intermediary aggregation layer and the rate is set directly.",
+    allowed: ["fixed", "gross"],
+    recommended: "fixed",
+    why: "Direct publisher inventory is bought and sold directly — a fixed CPM keeps the relationship simple and predictable."
+  },
+  wrapper: {
+    label: "Header-Bidding Wrapper",
+    title: "Header-Bidding Wrapper — typical structure",
+    guidance: "Header-bidding wrappers are generally tied to revenue share because they sit above the auction layer and help optimize competition across demand sources.",
+    allowed: ["revenue", "net"],
+    recommended: "revenue",
+    why: "Wrappers optimize auction access across demand sources, so a revenue share keeps the model aligned with performance and yield."
+  },
+  ctv: {
+    label: "CTV",
+    title: "CTV — typical structure",
+    guidance: "CTV inventory is premium and largely non-skippable, trading through Private Marketplace (PMP) and Programmatic Guaranteed (PG) deals at a fixed CPM — hybrid terms with a guarantee apply for larger exclusive commitments.",
+    allowed: ["fixed", "revenue"],
+    recommended: "fixed",
+    why: "CTV inventory commands a premium CPM and is typically sold through PMP/PG deals rather than open auction — a fixed, negotiated CPM matches how this inventory actually trades."
+  },
+  ott: {
+    label: "OTT Platform",
+    title: "OTT Platform — typical structure",
+    guidance: "OTT spans a broader device mix than CTV and offers more format flexibility, so it typically uses either a revenue share (open auction inventory) or a fixed CPM (premium / PMP placements), depending on the path.",
+    allowed: ["revenue", "fixed"],
+    recommended: "revenue",
+    why: "OTT inventory trades across a wider range of devices and price points than CTV — revenue share suits its broader, more auction-driven supply, with fixed CPM available for premium placements."
+  },
+  oem: {
+    label: "OEM",
+    title: "OEM — typical structure",
+    guidance: "OEM device partnerships are typically hybrid deals: a fixed CPM combined with a minimum guarantee (MG), reflecting exclusive, large-scale, hard-to-replicate inventory access (e.g. device home screens, screensavers, preloads).",
+    allowed: ["fixed"],
+    recommended: "fixed",
+    why: "OEM inventory is exclusive and high-scale — partners typically negotiate a guaranteed minimum payout alongside a CPM floor, since this inventory doesn't trade on open exchanges."
+  }
+};
+
+let currentPartnerType = "";
+let currentModel = "";
+
+function initSupportedRegionsMultiSelect() {
+  const control = document.getElementById('supportedRegions');
+  if (!control) return;
+  const trigger = document.getElementById('supportedRegionsTrigger');
+  const value = document.getElementById('supportedRegionsValue');
+  const menu = document.getElementById('supportedRegionsMenu');
+  const inputs = Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+
+  function syncLabel() {
+    const selected = inputs.filter(input => input.checked).map(input => input.value);
+    if (!selected.length) {
+      value.textContent = 'Select regions';
+      control.classList.remove('has-value');
+    } else if (selected.length <= 3) {
+      value.textContent = selected.join(', ');
+      control.classList.add('has-value');
+    } else {
+      value.textContent = `${selected.length} Regions Selected`;
+      control.classList.add('has-value');
+    }
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  inputs.forEach(input => {
+    input.addEventListener('change', syncLabel);
+    input.addEventListener('click', event => event.stopPropagation());
+  });
+
+  menu.addEventListener('click', event => event.stopPropagation());
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  syncLabel();
+}
+
+
+function initSearchableMultiSelect(controlId, placeholderText, summaryThreshold = 3) {
+  const control = document.getElementById(controlId);
+  if (!control) return;
+  const trigger = document.getElementById(controlId + 'Trigger');
+  const value = document.getElementById(controlId + 'Value');
+  const menu = document.getElementById(controlId + 'Menu');
+  const search = document.getElementById(controlId + 'Search');
+  const inputs = Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+
+  function syncLabel() {
+    const selected = inputs.filter(input => input.checked).map(input => input.value);
+    if (!selected.length) {
+      value.textContent = placeholderText;
+      control.classList.remove('has-value');
+    } else if (selected.length <= summaryThreshold) {
+      value.textContent = selected.join(', ');
+      control.classList.add('has-value');
+    } else {
+      value.textContent = `${selected.length} Selected`;
+      control.classList.add('has-value');
+    }
+  }
+
+  function filterOptions() {
+    const query = (search?.value || '').trim().toLowerCase();
+    inputs.forEach((input) => {
+      const option = input.closest('.multi-select-option');
+      if (!option) return;
+      const optionLabel = `${input.value || ''} ${option.textContent || ''}`.replace(/\s+/g, ' ').trim().toLowerCase();
+      const matches = !query || optionLabel.includes(query);
+      option.hidden = false;
+      option.style.display = matches ? 'flex' : 'none';
+    });
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open && search) {
+      search.value = '';
+      filterOptions();
+      setTimeout(() => search.focus(), 0);
+    }
+  });
+
+  inputs.forEach(input => {
+    input.addEventListener('change', syncLabel);
+    input.addEventListener('click', event => event.stopPropagation());
+  });
+
+  if (search) {
+    search.addEventListener('input', filterOptions);
+    search.addEventListener('keyup', filterOptions);
+    search.addEventListener('search', filterOptions);
+    search.addEventListener('click', event => event.stopPropagation());
+  }
+
+  menu.addEventListener('click', event => event.stopPropagation());
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (search) {
+        search.value = '';
+        filterOptions();
+      }
+    }
+  });
+
+  syncLabel();
+  filterOptions();
+}
+
+function closeAllOpenDropdowns(exceptControl) {
+  document.querySelectorAll('.multi-select.open, .single-select.open').forEach((openControl) => {
+    if (exceptControl && openControl === exceptControl) return;
+    openControl.classList.remove('open');
+    const openTrigger = openControl.querySelector('[aria-expanded]');
+    if (openTrigger) openTrigger.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function initDealTypesMultiSelect() {
+  const control = document.getElementById('dealTypesSupported');
+  if (!control) return;
+  const trigger = document.getElementById('dealTypesSupportedTrigger');
+  const value = document.getElementById('dealTypesSupportedValue');
+  const menu = document.getElementById('dealTypesSupportedMenu');
+  const inputs = Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+
+  function syncLabel() {
+    const selected = inputs.filter(input => input.checked).map(input => input.value);
+    if (!selected.length) {
+      value.textContent = 'Select deal types';
+      control.classList.remove('has-value');
+    } else if (selected.length <= 3) {
+      value.textContent = selected.join(', ');
+      control.classList.add('has-value');
+    } else {
+      value.textContent = `${selected.length} Deal Types Selected`;
+      control.classList.add('has-value');
+    }
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  inputs.forEach(input => {
+    input.addEventListener('change', syncLabel);
+    input.addEventListener('click', event => event.stopPropagation());
+  });
+
+  menu.addEventListener('click', event => event.stopPropagation());
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  syncLabel();
+}
+
+function initCreativeBehavioursMultiSelect() {
+  const control = document.getElementById('creativeBehavioursSupported');
+  if (!control) return;
+  const trigger = document.getElementById('creativeBehavioursSupportedTrigger');
+  const value = document.getElementById('creativeBehavioursSupportedValue');
+  const menu = document.getElementById('creativeBehavioursSupportedMenu');
+  const inputs = Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+
+  function syncLabel() {
+    const selected = inputs.filter(input => input.checked).map(input => input.value);
+    if (!selected.length) {
+      value.textContent = 'Select behaviours';
+      control.classList.remove('has-value');
+    } else if (selected.length <= 2) {
+      value.textContent = selected.join(', ');
+      control.classList.add('has-value');
+    } else {
+      value.textContent = `${selected.slice(0, 2).join(', ')}, +${selected.length - 2} more`;
+      control.classList.add('has-value');
+    }
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  inputs.forEach(input => {
+    input.addEventListener('change', syncLabel);
+    input.addEventListener('click', event => event.stopPropagation());
+  });
+
+  menu.addEventListener('click', event => event.stopPropagation());
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  syncLabel();
+}
+
+function initBillingSignalsMultiSelect() {
+  const control = document.getElementById('billingSignals');
+  if (!control) return;
+  const trigger = document.getElementById('billingSignalsTrigger');
+  const value = document.getElementById('billingSignalsValue');
+  const menu = document.getElementById('billingSignalsMenu');
+  const inputs = Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+
+  function syncLabel() {
+    const selected = inputs.filter(input => input.checked).map(input => input.value);
+    if (!selected.length) {
+      value.textContent = 'Select signals';
+      control.classList.remove('has-value');
+    } else if (selected.length <= 2) {
+      value.textContent = selected.join(', ');
+      control.classList.add('has-value');
+    } else {
+      value.textContent = `${selected.slice(0, 2).join(', ')}, +${selected.length - 2} more`;
+      control.classList.add('has-value');
+    }
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  inputs.forEach(input => {
+    input.addEventListener('change', syncLabel);
+    input.addEventListener('click', event => event.stopPropagation());
+  });
+
+  menu.addEventListener('click', event => event.stopPropagation());
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  syncLabel();
+}
+
+function initPrivacySignalsMultiSelect() {
+  const control = document.getElementById('privacySignals');
+  if (!control) return;
+  const trigger = document.getElementById('privacySignalsTrigger');
+  const value = document.getElementById('privacySignalsValue');
+  const menu = document.getElementById('privacySignalsMenu');
+  const inputs = Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+
+  function syncLabel() {
+    const selected = inputs.filter(input => input.checked).map(input => input.value);
+    if (!selected.length) {
+      value.textContent = 'Select frameworks';
+      control.classList.remove('has-value');
+    } else if (selected.length <= 2) {
+      value.textContent = selected.join(', ');
+      control.classList.add('has-value');
+    } else {
+      value.textContent = `${selected.slice(0, 2).join(', ')}, +${selected.length - 2} more`;
+      control.classList.add('has-value');
+    }
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  inputs.forEach(input => {
+    input.addEventListener('change', syncLabel);
+    input.addEventListener('click', event => event.stopPropagation());
+  });
+
+  menu.addEventListener('click', event => event.stopPropagation());
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  syncLabel();
+}
+
+function initDatacenterRegionsMultiSelect() {
+  const control = document.getElementById('datacenterRegions');
+  if (!control) return;
+  const trigger = document.getElementById('datacenterRegionsTrigger');
+  const value = document.getElementById('datacenterRegionsValue');
+  const menu = document.getElementById('datacenterRegionsMenu');
+  const inputs = Array.from(menu.querySelectorAll('input[type="checkbox"]'));
+
+  function syncLabel() {
+    const selected = inputs.filter(input => input.checked).map(input => input.value);
+    if (!selected.length) {
+      value.textContent = 'Select regions';
+      control.classList.remove('has-value');
+    } else if (selected.length <= 2) {
+      value.textContent = selected.join(', ');
+      control.classList.add('has-value');
+    } else {
+      value.textContent = `${selected.slice(0, 2).join(', ')}, +${selected.length - 2} more`;
+      control.classList.add('has-value');
+    }
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  inputs.forEach(input => {
+    input.addEventListener('change', syncLabel);
+    input.addEventListener('click', event => event.stopPropagation());
+  });
+
+  menu.addEventListener('click', event => event.stopPropagation());
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  syncLabel();
+}
+
+function initOpenRtbVersionDropdown() {
+  const control = document.getElementById('openRtbVersionControl');
+  if (!control) return;
+  const trigger = document.getElementById('openRtbVersionTrigger');
+  const value = document.getElementById('openRtbVersionValue');
+  const menu = document.getElementById('openRtbVersionMenu');
+  const options = Array.from(menu.querySelectorAll('.single-select-option'));
+
+  value.classList.add('placeholder');
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  options.forEach(option => {
+    option.addEventListener('click', function(event) {
+      event.stopPropagation();
+      const selectedValue = option.dataset.value || option.textContent.trim();
+      if (!selectedValue) {
+        value.textContent = 'Select Protocol Version';
+        value.classList.add('placeholder');
+      } else {
+        value.textContent = selectedValue;
+        value.classList.remove('placeholder');
+      }
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
+function upgradeNativeSelectToSingleSelect(selectId, placeholderText, onValueChange) {
+  const select = document.getElementById(selectId);
+  if (!select || select.dataset.upgraded === 'true') return;
+
+  const control = document.createElement('div');
+  control.className = 'single-select';
+  control.id = `${selectId}Control`;
+  control.innerHTML = `
+    <button type="button" class="multi-select-trigger" id="${selectId}Trigger" aria-haspopup="listbox" aria-expanded="false">
+      <span class="multi-select-value placeholder" id="${selectId}Value">${placeholderText}</span>
+      <span class="multi-select-caret" aria-hidden="true"></span>
+    </button>
+    <div class="single-select-menu" id="${selectId}Menu" role="listbox"></div>
+  `;
+  select.insertAdjacentElement('beforebegin', control);
+  select.hidden = true;
+  select.dataset.upgraded = 'true';
+
+  const trigger = document.getElementById(`${selectId}Trigger`);
+  const value = document.getElementById(`${selectId}Value`);
+  const menu = document.getElementById(`${selectId}Menu`);
+  const options = Array.from(select.options).filter(option => !(option.disabled && option.value === ''));
+
+  function syncLabel() {
+    const selected = options.find(option => option.value === select.value) || (select.value ? null : options[0] || null);
+    const hasPlaceholder = !select.value;
+    if (selected && !hasPlaceholder) {
+      value.textContent = selected.textContent.trim();
+      value.classList.remove('placeholder');
+    } else {
+      value.textContent = placeholderText;
+      value.classList.add('placeholder');
+    }
+  }
+
+  options.forEach(option => {
+    const item = document.createElement('div');
+    item.className = 'single-select-option';
+    item.dataset.value = option.value;
+    item.textContent = option.textContent.trim();
+    item.addEventListener('click', (event) => {
+      event.stopPropagation();
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      syncLabel();
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (typeof onValueChange === 'function') onValueChange(option.value);
+    });
+    menu.appendChild(item);
+  });
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  select.addEventListener('change', syncLabel);
+  syncLabel();
+}
+
+function initPartnerTypeDropdown() {
+  const control = document.getElementById('partnerTypeControl');
+  const trigger = document.getElementById('partnerTypeTrigger');
+  const value = document.getElementById('partnerTypeValue');
+  const menu = document.getElementById('partnerTypeMenu');
+  const select = document.getElementById('partnerType');
+  if (!control || !trigger || !value || !menu || !select) return;
+
+  const options = Array.from(menu.querySelectorAll('.single-select-option'));
+
+  function syncLabel() {
+    const selected = options.find(option => option.dataset.value === select.value);
+    if (selected) {
+      value.textContent = selected.textContent.trim();
+      value.classList.remove('placeholder');
+    } else {
+      value.textContent = 'Select Partner';
+      value.classList.add('placeholder');
+    }
+  }
+
+  trigger.addEventListener('click', function(event) {
+    event.stopPropagation();
+    closeAllOpenDropdowns(control);
+    const open = control.classList.toggle('open');
+    trigger.setAttribute('aria-expanded', String(open));
+  });
+
+  options.forEach(option => {
+    option.addEventListener('click', function(event) {
+      event.stopPropagation();
+      select.value = option.dataset.value || '';
+      onPartnerTypeChange();
+      syncLabel();
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.addEventListener('click', function(event) {
+    if (!control.contains(event.target)) {
+      control.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  syncLabel();
+}
+
+function initComplianceUrlToggle(selectId, inputId) {
+  const select = document.getElementById(selectId);
+  const input = document.getElementById(inputId);
+  if (!select || !input) return;
+  function sync() {
+    const show = select.value === 'Available';
+    input.hidden = !show;
+    input.style.display = show ? 'block' : 'none';
+    input.classList.toggle('active', show);
+  }
+  select.addEventListener('change', sync);
+  sync();
+  return sync;
+}
+
+function initReconciliationWindow() {
+  const select = document.getElementById('reconciliationWindow');
+  const input = document.getElementById('reconciliationDays');
+  if (!select || !input) return;
+  function sync() {
+    const show = select.value === 'Custom';
+    input.hidden = !show;
+    input.style.display = show ? 'block' : 'none';
+  }
+  select.addEventListener('change', sync);
+  sync();
+}
+
+function initPlaceholderSelect(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  function sync() {
+    select.classList.toggle('placeholder', !select.value);
+  }
+  select.addEventListener('change', sync);
+  sync();
+}
+
+function initContractUpload() {
+  const input = document.getElementById('contractFileInput');
+  const browseBtn = document.getElementById('contractBrowseBtn');
+  const dropzone = document.getElementById('contractDropzone');
+  const fileName = document.getElementById('contractFileName');
+  const deleteBtn = document.getElementById('contractDeleteBtn');
+  if (!input || !browseBtn || !dropzone || !fileName || !deleteBtn) return;
+
+  function showFile(file) {
+    if (!file) return;
+    fileName.textContent = file.name;
+    fileName.hidden = false;
+    deleteBtn.hidden = false;
+  }
+
+  function clearFile() {
+    input.value = '';
+    fileName.textContent = '';
+    fileName.hidden = true;
+    deleteBtn.hidden = true;
+  }
+
+  browseBtn.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => {
+    if (input.files && input.files[0]) showFile(input.files[0]);
+  });
+  deleteBtn.addEventListener('click', clearFile);
+
+  ['dragenter', 'dragover'].forEach(eventName => {
+    dropzone.addEventListener(eventName, event => {
+      event.preventDefault();
+      event.stopPropagation();
+      dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, event => {
+      event.preventDefault();
+      event.stopPropagation();
+      dropzone.classList.remove('dragover');
+    });
+  });
+  dropzone.addEventListener('drop', event => {
+    const file = event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) showFile(file);
+  });
+}
+
+function forceSelectDefault(selectId, onSet) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+  select.selectedIndex = 0;
+  select.value = 'Select';
+  if (typeof onSet === 'function') onSet();
+}
+
+function onPartnerTypeChange() {
+  const typeSelect = document.getElementById('partnerType');
+  const type = typeSelect.value || '';
+  currentPartnerType = type;
+
+  const billingSelect = document.getElementById('billingModel');
+  const hasSelection = Boolean(billingSelect.value);
+  if (hasSelection && type) {
+    onBillingModelChange();
+  } else {
+    document.querySelectorAll('.dynamic-billing').forEach(p => p.classList.remove('active'));
+    billingSelect.value = '';
+  }
+}
+
+function onBillingModelChange() {
+  const id = document.getElementById('billingModel').value;
+  currentModel = id;
+  const cfg = partnerTypeConfig[currentPartnerType] || partnerTypeConfig.ssp;
+
+  document.querySelectorAll('.dynamic-billing').forEach(p => p.classList.remove('active'));
+  if (id) {
+    const panel = document.getElementById('billing-' + id);
+    if (panel) panel.classList.add('active');
+  }
+}
+
+// initialize on load
+const partnerTypeSelect = document.getElementById('partnerType');
+partnerTypeSelect.selectedIndex = 0;
+partnerTypeSelect.value = "";
+document.getElementById('billingModel').value = "";
+onPartnerTypeChange();
+initPlaceholderSelect('billingModel');
+initPartnerTypeDropdown();
+upgradeNativeSelectToSingleSelect('billingModel', 'Select Model', () => onBillingModelChange());
+upgradeNativeSelectToSingleSelect('settlementCurrency', 'Select Currency');
+upgradeNativeSelectToSingleSelect('paymentTerms', 'Select Payment Terms');
+upgradeNativeSelectToSingleSelect('reconciliationWindow', 'Select Reconciliation Window', () => initReconciliationWindow());
+upgradeNativeSelectToSingleSelect('schainStatus', 'Select SupplyChain Status');
+upgradeNativeSelectToSingleSelect('brandSafetyStatus', 'Select Brand Safety Status');
+upgradeNativeSelectToSingleSelect('revenueShareBasis', 'Select Revenue Share Basis');
+upgradeNativeSelectToSingleSelect('netRevenueDefinition', 'Select Net Revenue Definition');
+upgradeNativeSelectToSingleSelect('platformFeeType', 'Select Platform Fee Type');
+upgradeNativeSelectToSingleSelect('grossRevenueBasis', 'Select Gross Revenue Basis');
+upgradeNativeSelectToSingleSelect('grossTaxTreatment', 'Select Tax Treatment');
+upgradeNativeSelectToSingleSelect('cpmMeasuredOn', 'Select CPM Measured On');
+upgradeNativeSelectToSingleSelect('fixedInventoryType', 'Select Inventory Type');
+upgradeNativeSelectToSingleSelect('ivtDeductionRule', 'Select IVT & Dispute Deduction Rule');
+initSupportedRegionsMultiSelect();
+initSearchableMultiSelect('envSelect', 'Select Inventory Environments', 3);
+initSearchableMultiSelect('typeSelect', 'Select Inventory Type', 3);
+initSearchableMultiSelect('placementSelect', 'Select Creative Placements', 3);
+initDealTypesMultiSelect();
+initCreativeBehavioursMultiSelect();
+initDatacenterRegionsMultiSelect();
+initOpenRtbVersionDropdown();
+initBillingSignalsMultiSelect();
+initPrivacySignalsMultiSelect();
+const syncAdsTxt = initComplianceUrlToggle('adsTxtStatus', 'adsTxtUrl');
+const syncAppAdsTxt = initComplianceUrlToggle('appAdsTxtStatus', 'appAdsTxtUrl');
+const syncSellersJson = initComplianceUrlToggle('sellersJsonStatus', 'sellersJsonUrl');
+initReconciliationWindow();
+initPlaceholderSelect('schainStatus');
+initPlaceholderSelect('brandSafetyStatus');
+forceSelectDefault('adsTxtStatus', syncAdsTxt);
+forceSelectDefault('appAdsTxtStatus', syncAppAdsTxt);
+forceSelectDefault('sellersJsonStatus', syncSellersJson);
+initContractUpload();
+
+window.addEventListener('pageshow', function() {
+  forceSelectDefault('adsTxtStatus', syncAdsTxt);
+  forceSelectDefault('appAdsTxtStatus', syncAppAdsTxt);
+  forceSelectDefault('sellersJsonStatus', syncSellersJson);
+  initPlaceholderSelect('schainStatus');
+  initPlaceholderSelect('brandSafetyStatus');
+});
+
+// close any open AI-help tooltip when clicking elsewhere
+document.addEventListener('click', function(e) {
+  document.querySelectorAll('.ai-help.open').forEach(el => {
+    if (!el.contains(e.target)) el.classList.remove('open');
+  });
+});
+
+document.querySelectorAll('.compliance-help').forEach(icon => {
+  icon.addEventListener('click', function(event) {
+    event.stopPropagation();
+    const isOpen = icon.classList.toggle('open');
+    if (isOpen) {
+      document.querySelectorAll('.compliance-help.open').forEach(other => {
+        if (other !== icon) other.classList.remove('open');
+      });
+    }
+  });
+});
+
+document.addEventListener('click', function(e) {
+  document.querySelectorAll('.compliance-help.open').forEach(el => {
+    if (!el.contains(e.target)) el.classList.remove('open');
+  });
+});
+</script>
+
+</body>
+</html>
