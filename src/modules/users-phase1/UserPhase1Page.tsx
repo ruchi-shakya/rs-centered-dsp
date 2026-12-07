@@ -4,6 +4,7 @@ import { Badge, Button, Card, SearchableSelect } from "../../components/ui/primi
 import { advertiserDefaultModuleAssignments, inventoryPartnerAssignmentOptions, moduleAssignmentOptions, readPersistedUserPhase1Rows, userPhase1Roles, userPhase1Rows, userPhase1StatusOptions, USER_PHASE1_STORAGE_KEY } from "./userPhase1.data";
 import type { UserPhase1Form, UserPhase1FormErrors, UserPhase1Role, UserPhase1Row } from "./userPhase1.types";
 import { createEmptyUserPhase1Form, createUserPhase1FormFromRow, updateUserPhase1FormField, validateUserPhase1Form } from "./userPhase1.utils";
+import operationSamples from "../../../public/demand-accounts/operations-samples.json";
 
 const PAGE_SIZE = 10;
 
@@ -163,6 +164,15 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
   const paginatedUsers = filteredUsers.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const isAdvertiserRole = form.role === "Advertiser";
   const isOperationsRole = form.role === "Operations";
+  const operationsAdvertisers = useMemo(() => {
+    if (!form.operationsLine) return [];
+    const matches = operationSamples.filter((sample) => sample.line === form.operationsLine).map((sample) => sample.name);
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("udsp-demand-accounts-v1") ?? "{}");
+      if (Array.isArray(stored.advertisers)) stored.advertisers.forEach((account: { n?: string; lines?: Record<string, { status?: string } | null> }) => { if (!account.n) return; const index = matches.indexOf(account.n); const active = account.lines?.[form.operationsLine!]?.status === "Active"; if (active && index < 0) matches.push(account.n); else if (!active && index >= 0) matches.splice(index, 1); });
+    } catch { return matches; }
+    return matches;
+  }, [form.operationsLine]);
   const isAgencyRole = form.role === "Agency";
   const isPublisherRole = form.role === "Publisher / SSP / Exchange";
   const showAdvertiserAssignment = isOperationsRole || isAdvertiserRole || isAgencyRole;
@@ -190,6 +200,7 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
     setForm((current) => ({
       ...current,
       role,
+      operationsLine: role === current.role ? current.operationsLine : undefined,
       moduleAssignments:
         role === current.role
           ? current.moduleAssignments
@@ -232,6 +243,7 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
                 email: form.email.trim(),
                 phone: form.phone.trim(),
                 role: form.role as UserPhase1Role,
+                operationsLine: form.role === "Operations" ? form.operationsLine : undefined,
                 moduleAssignments: [...form.moduleAssignments],
                 assignments: normalizedAssignments,
               }
@@ -246,6 +258,7 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
           email: form.email.trim(),
           phone: form.phone.trim(),
           role: form.role as UserPhase1Role,
+          operationsLine: form.role === "Operations" ? form.operationsLine : undefined,
           moduleAssignments: [...form.moduleAssignments],
           assignments: normalizedAssignments,
           created: new Date().toISOString().slice(0, 10),
@@ -469,6 +482,16 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
                   {errors.role ? <div className="mt-2 text-[12px] text-red-600">{errors.role}</div> : null}
                 </div>
 
+                {isOperationsRole ? (
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50/40 p-4">
+                    <label className="block text-[16px] font-semibold text-slate-900">Operations business line
+                      <select className="mt-3 w-full rounded-xl border border-slate-200 bg-white p-3 text-[14px] text-slate-700" value={form.operationsLine ?? ""} disabled={viewOnly} onChange={(event) => { const value = event.target.value as "perf" | "web" | "brand" | ""; setForm((current) => ({ ...current, operationsLine: value || undefined, assignments: [] })); setErrors((current) => ({ ...current, operationsLine: undefined, assignments: undefined })); }}>
+                        <option value="">Select Operations type</option><option value="perf">Performance Operations</option><option value="web">Web Operations</option><option value="brand">OpenRTB Operations</option>
+                      </select>
+                    </label>
+                    {errors.operationsLine ? <div className="mt-2 text-[12px] text-red-600">{errors.operationsLine}</div> : null}
+                  </div>
+                ) : null}
                 {showModuleAssignment ? (
                   <div className="rounded-2xl border border-slate-200 bg-slate-50/40 p-4">
                     <div className="mb-3 text-[16px] font-semibold text-slate-900">Module Assignment</div>
@@ -497,7 +520,7 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
                         setForm((current) => ({ ...current, assignments: next }));
                         setErrors((current) => ({ ...current, assignments: undefined }));
                       }}
-                      options={advertiserOptions}
+                      options={isOperationsRole ? operationsAdvertisers : advertiserOptions}
                       placeholder="Select advertisers"
                       searchPlaceholder="Search advertisers"
                       emptyMessage="No matching advertisers"

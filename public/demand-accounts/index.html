@@ -2202,9 +2202,9 @@ function dlLines(a){
 function dlSeg(counts,cur){return`<div class="seg" role="tablist">${DL_SEG.map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" style="--c:${DL_TC[k]}" data-a="pmSeg" data-i="${k}"><i class="dot"></i>${t}<b>${counts[k]}</b></button>`).join('')}</div>`;}
 function dlSwitch(cur){return`<div class="dl-sw" role="tablist"><button type="button" class="${cur==='demand'?'on':''}" data-a="pmGo" data-i="partners">Demand accounts<b>${STATE.advertisers.length}</b></button><button type="button" class="${cur==='supply'?'on':''}" data-a="pmGo" data-i="supplypartners">Supply partners<b>${STATE.supplyPartners.length}</b></button></div>`;}
 function dlPage(sup){
- const P0=UI.pm,r=P0.role,q=(P0.q||'').toLowerCase();
+ const P0=UI.pm,scope=new URLSearchParams(location.search),forcedLine=scope.get('operationLine'),r=forcedLine?({perf:'performance',web:'web',brand:'openrtb'}[forcedLine]||P0.role):P0.role,q=(P0.q||'').toLowerCase();
  const seg=DL_SEG.some(x=>x[0]===P0.seg)?P0.seg:'all',st=['Active','Paused'].includes(P0.status)?P0.status:'',need=!!P0.need;
- const rolePick=`<label class="pmrole">View as <select data-pm="role">${opts(PM_ROLES,r)}</select></label>`;
+ const rolePick=`<label class="pmrole">View as <select data-pm="role"${forcedLine?' disabled':''}>${opts(PM_ROLES,r)}</select></label>`;
  const counts={all:STATE.advertisers.length,agency:STATE.agencies.length};D_TYPES.forEach(t=>counts[t]=STATE.advertisers.filter(a=>a.type===t).length);
  const can_=can.create(r,sup?'supply':'demand');
  const btn=can_?`<button class="pri" data-a="pmCreate" data-i="${sup?'supply':seg==='agency'?'agency':'demand'}">${sup?'＋ Supply partner':seg==='agency'?'＋ Agency':'＋ Demand account'}</button>`:'';
@@ -2219,7 +2219,8 @@ function dlPage(sup){
   const ag=STATE.agencies.filter(x=>!q||(x.n+' '+x.id+' '+(x.legal||'')).toLowerCase().includes(q));
   const rows=ag.map(x=>{const cl=STATE.advertisers.filter(a=>a.agencyId===x.id);return[`<div class="acc">${dlAv(x.n,'agency')}<div><b>${esc(x.n)}</b><div class="sub"><code>${esc(x.id)}</code>${x.legal?' · '+esc(x.legal):''}</div></div></div>`,esc(x.country||'–'),esc(x.billing||'–'),esc(x.contact||'–'),cl.length,`<button class="sm" data-a="pmAgency" data-i="${x.id}">${can.common(r)?'Manage':'View'}</button>`];});
   return top+`<div class="card dl" style="--tc:${DL_TC.agency}"><div class="dl-bar">${dlSeg(counts,seg)}<span class="grow"></span><input data-pm="q" value="${esc(P0.q||'')}" placeholder="Search name or ID" aria-label="search"></div>${ag.length?table(['Agency','Country','Billing responsibility','Contact','#Clients',''],rows,'dlt dl-ag'):'<p class="muted pad">No agencies match.</p>'}</div>`;}
- const L=STATE.advertisers.filter(a=>(seg==='all'||a.type===seg)&&(!st||a.status===st)&&(!need||dlNeeds(a))&&(!q||(a.n+' '+a.code+' '+(a.industry||'')+' '+(a.domain||'')).toLowerCase().includes(q)));
+ const scopeParams=new URLSearchParams(location.search),scopeLine=scopeParams.get('operationLine'),scopeNames=(scopeParams.get('assigned')||'').split('|').filter(Boolean);
+ const L=STATE.advertisers.filter(a=>(!scopeLine||(scopeNames.includes(a.n)&&lineSt(a,scopeLine)==='Active'))&&(seg==='all'||a.type===seg)&&(!st||a.status===st)&&(!need||dlNeeds(a))&&(!q||(a.n+' '+a.code+' '+(a.industry||'')+' '+(a.domain||'')).toLowerCase().includes(q)));
  const createdDate=a=>{const entry=(STATE.audit||[]).find(x=>x.ent===a.id&&x.action==='Created');return a.createdAt?String(a.createdAt).slice(0,10):entry?entry.t.slice(0,10):new Date(Date.UTC(2025,0,1)+hash(a.id)%600*86400000).toISOString().slice(0,10);};
  const sortValue=(a,key)=>({'ID':a.code,'Account':a.n,'Category':(a.iab||[]).map(c=>iabShort(c)||c).join(', '),'Type':a.type,'Managed by':STATE.agencies.find(x=>x.id===a.agencyId)?.n||'','Business lines':DL_LINES.map(([b])=>lineSt(a,b)).join(' '),'Account manager':a.manager||['Mukesh','Chirag','Janvi','Priya','Shraddha','Tejaswini'][hash(a.id)%6],'Time zone':a.timezone,'Currency':a.currency,'Payment terms':a.billing,'Campaigns':STATE.campaigns.filter(c=>c.adv===a.id).length,'Spend':1000+hash(a.id)%49000,'Created':createdDate(a),'Status':a.status})[key]??'';
  if(UI.pm.sort){const {key,direction}=UI.pm.sort;L.sort((first,second)=>{const a=sortValue(first,key),b=sortValue(second,key),cmp=typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});return direction==='asc'?cmp:-cmp;});}
@@ -2953,7 +2954,9 @@ function pmDspSeed(s){
 
 
 addEventListener('hashchange',()=>{close();if(B)closeEditor();render();});
+const operationView=new URLSearchParams(location.search).get('operationLine');if(operationView&&({perf:'performance',web:'web',brand:'openrtb'})[operationView])UI.pm.role=({perf:'performance',web:'web',brand:'openrtb'})[operationView];
 load();if(!/^#(partners|advertisers)$/.test(location.hash))location.hash='partners';render();
+fetch('operations-samples.json').then(response=>response.ok?response.json():[]).then(samples=>{samples.forEach((sample,index)=>{if(STATE.advertisers.some(account=>account.n===sample.name))return;const lines={perf:null,web:null,brand:null};lines[sample.line]={status:'Active',cfg:newCfg(sample.line)};const account={id:'sample-operation-'+index,code:'DEMO-'+String(index+1).padStart(3,'0'),n:sample.name,type:'Direct advertiser',status:'Active',lines,network:null,example:true};pmMigCommon(account);STATE.advertisers.push(account);});render();}).catch(()=>{});
 function updateModalViewport(){const overlay=document.getElementById('pop');let top=0,height=window.innerHeight;try{if(window.frameElement){const rect=window.frameElement.getBoundingClientRect();top=Math.max(0,-rect.top);height=Math.max(0,Math.min(rect.bottom,window.parent.innerHeight)-Math.max(rect.top,0));}}catch(error){}overlay.style.setProperty('--modal-visible-top',top+'px');overlay.style.setProperty('--modal-visible-height',height+'px');}
 updateModalViewport();window.addEventListener('resize',updateModalViewport);try{if(window.parent!==window){window.parent.addEventListener('scroll',updateModalViewport,{passive:true});window.parent.addEventListener('resize',updateModalViewport);}}catch(error){}
 </script></body></html>

@@ -1666,7 +1666,7 @@ type DspControlCenterProps = {
   currentUserEmail?: string;
 };
 
-function DemandAccountsFrame() {
+function DemandAccountsFrame({ operationsLine, assignments }: { operationsLine?: string; assignments: string[] }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const frame = frameRef.current;
@@ -1688,7 +1688,9 @@ function DemandAccountsFrame() {
     frame.addEventListener("load", onLoad);
     return () => { frame.removeEventListener("load", onLoad); observer?.disconnect(); };
   }, []);
-  return <iframe ref={frameRef} title="Demand Accounts" src={`${(import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL}demand-accounts/index.html`} className="block w-full border-0 bg-white" />;
+  const params = new URLSearchParams();
+  if (operationsLine) { params.set("operationLine", operationsLine); params.set("assigned", assignments.join("|")); }
+  return <iframe ref={frameRef} title="Demand Accounts" src={`${(import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL}demand-accounts/index.html?${params}`} className="block w-full border-0 bg-white" />;
 }
 
 const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
@@ -1784,7 +1786,7 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
     [phase1User],
   );
   const advertiserScopedSet = useMemo(() => new Set(advertiserScopedNames.map((name) => name.trim().toLowerCase())), [advertiserScopedNames]);
-  const isAdvertiserScopedContext = ["Operations", "Advertiser", "Agency"].includes(userRole) && advertiserScopedNames.length > 0;
+  const isAdvertiserScopedContext = userRole === "Operations" ? Boolean(phase1User?.operationsLine) || advertiserScopedNames.length > 0 : ["Advertiser", "Agency"].includes(userRole) && advertiserScopedNames.length > 0;
   const publisherScopedNames = useMemo(
     () => (phase1User?.role === "Publisher / SSP / Exchange" ? phase1User.assignments.filter((name) => name.trim().length > 0) : []),
     [phase1User],
@@ -9229,7 +9231,7 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
               : selectedModule === "advertisers"
                   ? renderAdvertisers()
               : selectedModule === "demandAccounts"
-                  ? <DemandAccountsFrame />
+                  ? <DemandAccountsFrame operationsLine={phase1User?.role === "Operations" ? phase1User.operationsLine : undefined} assignments={phase1User?.assignments ?? []} />
                   : selectedModule === "users"
                     ? renderUsersModule()
                   : selectedModule === "usersPhase1"

@@ -2,6 +2,7 @@ import type { UserPhase1Role, UserPhase1Row, UserPhase1Status } from "./userPhas
 import { inventoryPartnerRows } from "../supply-partners/supplyPartners.data";
 import { advertiserAccountRows } from "../advertisers/advertisers.data";
 import { userAccountRows } from "../users-rbac/users.data";
+import operationSamples from "../../../public/demand-accounts/operations-samples.json";
 
 export const USER_PHASE1_STORAGE_KEY = "dsp_user_phase1_rows_v1";
 
@@ -85,7 +86,8 @@ function mapUserAccountRowToPhase1Row(row: (typeof userAccountRows)[number]): Us
   };
 }
 
-export const userPhase1Rows: UserPhase1Row[] = userAccountRows.map(mapUserAccountRowToPhase1Row);
+const operationDemoUsers: UserPhase1Row[] = ([['perf','performance'],['web','web'],['brand','openrtb']] as const).map(([line,label]) => ({ id:`DEMO-OPS-${line}`, fullName:`Demo ${label} operations`, email:`demo.${label}@example.com`, phone:'0000000000', role:'Operations', operationsLine:line, moduleAssignments:deriveModuleAssignments('Operations'), assignments:operationSamples.filter(sample=>sample.line===line).map(sample=>sample.name), created:'2026-01-01', status:'Active' }));
+export const userPhase1Rows: UserPhase1Row[] = [...userAccountRows.map(mapUserAccountRowToPhase1Row), ...operationDemoUsers];
 
 export function readPersistedUserPhase1Rows(): UserPhase1Row[] {
   if (typeof window === "undefined") return userPhase1Rows;
@@ -94,7 +96,7 @@ export function readPersistedUserPhase1Rows(): UserPhase1Row[] {
   try {
     const parsed = JSON.parse(stored);
     if (!Array.isArray(parsed)) return userPhase1Rows;
-    return parsed
+    const normalized = parsed
       .filter((row): row is UserPhase1Row => Boolean(row && typeof row.id === "string" && typeof row.email === "string" && typeof row.role === "string"))
       .map((row) => {
         const roleValue = row.role as string;
@@ -113,6 +115,7 @@ export function readPersistedUserPhase1Rows(): UserPhase1Row[] {
         };
         return normalizedRow;
       });
+    return [...normalized, ...operationDemoUsers.filter(demo => !normalized.some(user => user.email.toLowerCase() === demo.email.toLowerCase()))];
   } catch {
     return userPhase1Rows;
   }
