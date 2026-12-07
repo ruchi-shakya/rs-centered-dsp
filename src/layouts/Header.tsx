@@ -46,6 +46,7 @@ type HeaderProps = {
   userInitial: string;
   userName: string;
   userRole: string;
+  operationLines?: string[];
   onNavigateModule: (module: ModuleKey) => void;
   onLogout?: () => void;
 };
@@ -67,6 +68,7 @@ export default function Header({
   userInitial,
   userName,
   userRole,
+  operationLines = [],
   onNavigateModule,
   onLogout,
 }: HeaderProps) {
@@ -121,11 +123,12 @@ export default function Header({
                 </div>
                 <div className="flex min-w-0 flex-col justify-center">
                   <div className="truncate text-[15px] font-semibold leading-5 text-slate-950">{userName}</div>
-                  <div className="mt-1 inline-flex w-fit rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold leading-5 text-[#2F6FB6]">{userRole}</div>
+                  <div className="mt-1 inline-flex max-w-[220px] items-center gap-1 truncate rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold leading-5 text-[#2F6FB6]" title={operationLines.join(', ')}>{userRole}{operationLines.length ? ` · ${operationLines[0]}${operationLines.length > 1 ? ` +${operationLines.length - 1}` : ''}` : ''}</div>
                 </div>
               </button>
               {profileMenuOpen ? (
-                <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-[170px] rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_16px_40px_rgba(15,23,42,0.14)]">
+                <div className="absolute right-0 top-[calc(100%+10px)] z-40 w-[220px] rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_16px_40px_rgba(15,23,42,0.14)]">
+                  {operationLines.length ? <div className="px-3 pb-3 pt-2"><div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Operations business lines</div><div className="mt-1 text-[13px] font-medium text-slate-700">{operationLines.join(' · ')}</div></div> : null}
                   <div className="flex flex-col gap-1 rounded-xl bg-slate-50 p-1.5">
                     <button
                       type="button"

@@ -9218,6 +9218,7 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
       userInitial={userInitial}
       userName={userName}
       userRole={userRole}
+      operationLines={userRole === "Operations" ? (phase1User?.operationsLines ?? (phase1User?.operationsLine ? [phase1User.operationsLine] : [])).map(line => ({ perf: "Performance", web: "Web", brand: "OpenRTB" })[line]) : []}
       onLogout={onLogout}
       isAdvertiserContextLoading={isAdvertiserContextLoading}
       visibleModules={visibleModules}

@@ -35,6 +35,7 @@ type DashboardLayoutProps = {
   userInitial: string;
   userName: string;
   userRole: string;
+  operationLines?: string[];
   onLogout?: () => void;
   isAdvertiserContextLoading: boolean;
   showGlobalAdvertiser?: boolean;
@@ -63,6 +64,7 @@ export default function DashboardLayout(props: DashboardLayoutProps) {
     userInitial,
     userName,
     userRole,
+    operationLines,
     onLogout,
     isAdvertiserContextLoading,
     showGlobalAdvertiser = true,
@@ -102,6 +104,7 @@ export default function DashboardLayout(props: DashboardLayoutProps) {
               userInitial={userInitial}
               userName={userName}
               userRole={userRole}
+              operationLines={operationLines}
               onNavigateModule={onSelectModule}
               onLogout={onLogout}
             />
