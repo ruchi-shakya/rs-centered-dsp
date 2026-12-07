@@ -1666,6 +1666,31 @@ type DspControlCenterProps = {
   currentUserEmail?: string;
 };
 
+function DemandAccountsFrame() {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    let observer: ResizeObserver | undefined;
+    const resize = () => {
+      const document = frame.contentDocument;
+      if (!document) return;
+      frame.style.height = `${document.body.scrollHeight}px`;
+    };
+    const onLoad = () => {
+      observer?.disconnect();
+      const body = frame.contentDocument?.body;
+      if (!body) return;
+      observer = new ResizeObserver(resize);
+      observer.observe(body);
+      resize();
+    };
+    frame.addEventListener("load", onLoad);
+    return () => { frame.removeEventListener("load", onLoad); observer?.disconnect(); };
+  }, []);
+  return <iframe ref={frameRef} title="Demand Accounts" src={`${(import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL}demand-accounts/index.html`} className="block w-full border-0 bg-white" />;
+}
+
 const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
   "Super Admin": [
     "dashboard",
@@ -9204,7 +9229,7 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
               : selectedModule === "advertisers"
                   ? renderAdvertisers()
               : selectedModule === "demandAccounts"
-                  ? <iframe title="Demand Accounts" src={`${(import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL}demand-accounts/index.html`} className="block w-full border-0 bg-white" style={{ height: "calc(100vh - 92px)", minHeight: "800px" }} />
+                  ? <DemandAccountsFrame />
                   : selectedModule === "users"
                     ? renderUsersModule()
                   : selectedModule === "usersPhase1"
