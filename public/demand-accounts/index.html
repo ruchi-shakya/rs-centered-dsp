@@ -1991,7 +1991,7 @@ const LINE_NAME={perf:'Performance',web:'Web',brand:'OpenRTB / Branding'};
 const LINE_SHORT={perf:'Performance',web:'Web',brand:'OpenRTB'};
 const D_TYPES=['Direct advertiser','Agency client','DSP / bidder','Affiliate network'];
 /* which business lines each demand partner type offers (PRD open question 2: follows the prototype) */
-const D_LINES={'Direct advertiser':['perf','web','brand'],'Agency client':['perf','web','brand'],'DSP / bidder':['brand'],'Affiliate network':['perf','brand']};
+const D_LINES={'Direct advertiser':['perf','web','brand'],'Agency client':['perf','web','brand'],'DSP / bidder':['perf','web','brand'],'Affiliate network':['perf','web','brand']};
 const LEGACY_TYPE={'Advertiser':'Direct advertiser','Agency':'Agency client','DSP':'DSP / bidder'};
 const PM_AGENCIES0=['Publicis Media','GroupM','Dentsu','Havas Media','Omnicom Media Group'];
 const TZ=['Asia/Kolkata','Asia/Dubai','Asia/Singapore','Asia/Jakarta','Europe/London','America/New_York','America/Los_Angeles','UTC'];
@@ -2193,7 +2193,7 @@ const DL_LINES=[['perf','Performance'],['web','Web'],['brand','OpenRTB']];
 const dlNeeds=a=>!LINE_KEYS.some(b=>lineSt(a,b)==='Active')||LINE_KEYS.some(b=>lineSt(a,b)==='In setup');
 function dlLines(a){
  const p=DL_LINES.filter(([b])=>appl(a,b)).map(([b,t])=>{const s=lineSt(a,b),m=lineMeta(a,b);return`<span class="lp s-${LS_KEY[s]}" title="${esc(t+': '+s+(m?' · '+m:''))}"><i></i>${t==='Performance'?'Perf':t}</span>`;});
- if(a.type==='Affiliate network'||a.network)p.push(`<span class="lp s-${a.network?'Active':'NotConfigured'}" title="Affiliate network: ${a.network?'Connected':'Not configured'}"><i></i>Affiliate</span>`);
+ p.push(`<span class="lp s-${a.network?'Active':'NotConfigured'}" title="Affiliate network: ${a.network?'Connected':'Not configured'}"><i></i>Affiliate</span>`);
  return p.length?`<div class="lps">${p.join('')}</div>`:'<span class="muted">–</span>';}
 function dlSeg(counts,cur){return`<div class="seg" role="tablist">${DL_SEG.map(([k,t])=>`<button type="button" role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" style="--c:${DL_TC[k]}" data-a="pmSeg" data-i="${k}"><i class="dot"></i>${t}<b>${counts[k]}</b></button>`).join('')}</div>`;}
 function dlSwitch(cur){return`<div class="dl-sw" role="tablist"><button type="button" class="${cur==='demand'?'on':''}" data-a="pmGo" data-i="partners">Demand accounts<b>${STATE.advertisers.length}</b></button><button type="button" class="${cur==='supply'?'on':''}" data-a="pmGo" data-i="supplypartners">Supply partners<b>${STATE.supplyPartners.length}</b></button></div>`;}
@@ -2580,7 +2580,7 @@ function readCommon(fd,create,a){
  const type=create?r.type:a.type;
  r.n=n;['legal','industry','domain','contact','manager','state','city','pin','address'].forEach(k=>r[k]=g(fd,k));
  r.offers=OFFERS.includes(g(fd,'offers'))?g(fd,'offers'):'Public';
- r.iab=fd.getAll('iab');if(create&&type!=='DSP / bidder'&&!r.iab.length)return{err:'Select at least one IAB category.'};
+ r.iab=fd.getAll('iab');
  r.timezone=g(fd,'timezone')||'Asia/Kolkata';r.currency=g(fd,'currency')||'INR';r.billing=g(fd,'billing')||'Net 30';r.country=g(fd,'country');r.status=g(fd,'status')||'Active';
  r.email=g(fd,'email');if(r.email&&!okEmail(r.email))return{err:'That email address does not look right.'};
  for(const k of['tax','creditLimit']){const v=g(fd,k);if(v!==''&&(!isFinite(+v)||+v<0))return{err:(k==='tax'?'Tax %':'Credit limit')+' must be a number of 0 or more.'};r[k]=v;}
