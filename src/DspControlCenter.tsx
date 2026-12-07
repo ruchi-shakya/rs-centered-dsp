@@ -1672,6 +1672,7 @@ const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
     "dashboardPhase1",
     "insertionOrders",
     "advertisers",
+    "demandAccounts",
     "campaigns",
     "creatives",
     "lists",
@@ -1691,6 +1692,7 @@ const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
     "dashboardPhase1",
     "insertionOrders",
     "advertisers",
+    "demandAccounts",
     "campaigns",
     "creatives",
     "lists",
@@ -1710,6 +1712,7 @@ const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
     "dashboardPhase1",
     "insertionOrders",
     "advertisers",
+    "demandAccounts",
     "campaigns",
     "creatives",
     "lists",
@@ -9200,6 +9203,8 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
                 ? renderInsertionOrders()
               : selectedModule === "advertisers"
                   ? renderAdvertisers()
+              : selectedModule === "demandAccounts"
+                  ? <iframe title="Demand Accounts" src={`${(import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL}demand-accounts/index.html`} className="block w-full border-0 bg-white" style={{ height: "calc(100vh - 92px)", minHeight: "800px" }} />
                   : selectedModule === "users"
                     ? renderUsersModule()
                   : selectedModule === "usersPhase1"

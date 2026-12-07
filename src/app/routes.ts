@@ -3,6 +3,7 @@ export type ModuleKey =
   | "dashboardPhase1"
   | "insertionOrders"
   | "advertisers"
+  | "demandAccounts"
   | "campaigns"
   | "creatives"
   | "lists"
@@ -22,6 +23,7 @@ export const moduleLabels: Record<ModuleKey, string> = {
   dashboardPhase1: "Dashboard – Phase 1",
   insertionOrders: "Insertion Orders",
   advertisers: "Advertisers",
+  demandAccounts: "Demand Accounts",
   campaigns: "Campaigns",
   creatives: "Creatives",
   lists: "Lists",
@@ -39,7 +41,7 @@ export const moduleLabels: Record<ModuleKey, string> = {
 
 export const sidebarGroups: Array<{ label: string; keys: ModuleKey[] }> = [
   { label: "Overview", keys: ["dashboard", "dashboardPhase1"] },
-  { label: "Management", keys: ["advertisers"] },
+  { label: "Partners", keys: ["advertisers", "demandAccounts"] },
   { label: "Planning", keys: ["insertionOrders", "campaigns"] },
   { label: "Assets", keys: ["creatives", "lists", "audiences"] },
   { label: "Supply Partners", keys: ["supplyPartners"] },

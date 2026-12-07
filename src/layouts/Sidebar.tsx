@@ -20,6 +20,7 @@ const sidebarIcons: Record<ModuleKey, LucideIcon> = {
   dashboardPhase1: PanelsTopLeft,
   insertionOrders: FileStack,
   advertisers: Building2,
+  demandAccounts: Building2,
   campaigns: Megaphone,
   creatives: Clapperboard,
   lists: ListFilter,
