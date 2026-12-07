@@ -110,6 +110,8 @@ const PASSWORDLESS_TEST_LOGIN_ROLES: Record<string, LoginAccessRole> = {
   "ruchi@ventesavenues.net": "Advertiser",
   "agency@ventesavenues.in": "Agency",
   "publisher@ventesavenues.in": "Publisher / SSP / Exchange",
+  "ruchi@ventusavenues.in": "Operations",
+  "ruchi@ventusavenue.net": "Operations",
 };
 
 function resolveAuthRouteFromHash(hashValue: string): AuthRoute {
@@ -383,6 +385,7 @@ export default function LoginPage({ onLoginSuccess, selectedTheme, onThemeChange
     const resolvedPhase1Role = matchedPhase1Role ?? aliasLoginRole;
     const isSharedAdminLogin = normalizedEmail === VALID_EMAIL && password === VALID_PASSWORD && (loginRole === "Super Admin" || loginRole === "Admin");
     const isPhase1PasswordlessLogin =
+      (aliasLoginRole === "Operations" && resolvedPhase1Role === "Operations") ||
       resolvedPhase1Role === "Advertiser"
       || resolvedPhase1Role === "Publisher / SSP / Exchange"
       || resolvedPhase1Role === "Agency";

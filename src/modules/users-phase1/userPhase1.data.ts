@@ -87,6 +87,10 @@ function mapUserAccountRowToPhase1Row(row: (typeof userAccountRows)[number]): Us
 }
 
 const operationDemoUsers: UserPhase1Row[] = ([['perf','performance'],['web','web'],['brand','openrtb']] as const).map(([line,label]) => ({ id:`DEMO-OPS-${line}`, fullName:`Demo ${label} operations`, email:`demo.${label}@example.com`, phone:'0000000000', role:'Operations', operationsLine:line, moduleAssignments:deriveModuleAssignments('Operations'), assignments:operationSamples.filter(sample=>sample.line===line).map(sample=>sample.name), created:'2026-01-01', status:'Active' }));
+operationDemoUsers.push(
+  { id:'DEMO-OPS-RUCHI-PERF', fullName:'Ruchi', email:'ruchi@ventusavenues.in', phone:'0000000000', role:'Operations', operationsLines:['perf'], moduleAssignments:deriveModuleAssignments('Operations'), assignments:operationSamples.filter(sample=>sample.line==='perf').map(sample=>sample.name), created:'2026-01-01', status:'Active' },
+  { id:'DEMO-OPS-RUCHI-ALL', fullName:'Ruchi', email:'ruchi@ventusavenue.net', phone:'0000000000', role:'Operations', operationsLines:['perf','web','brand'], moduleAssignments:deriveModuleAssignments('Operations'), assignments:operationSamples.map(sample=>sample.name), created:'2026-01-01', status:'Active' },
+);
 export const userPhase1Rows: UserPhase1Row[] = [...userAccountRows.map(mapUserAccountRowToPhase1Row), ...operationDemoUsers];
 
 export function readPersistedUserPhase1Rows(): UserPhase1Row[] {
