@@ -19,6 +19,7 @@ export function createUserPhase1FormFromRow(user: UserPhase1Row): UserPhase1Form
     phone: user.phone,
     role: user.role,
     operationsLine: user.operationsLine,
+    operationsLines: user.operationsLines ?? (user.operationsLine ? [user.operationsLine] : []),
     moduleAssignments: [...user.moduleAssignments],
     assignments: [...user.assignments],
   };
@@ -44,7 +45,7 @@ export function validateUserPhase1Form(form: UserPhase1Form): UserPhase1FormErro
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "Enter a valid email address.";
   if (!form.phone.trim()) errors.phone = "Phone number is required.";
   if (!form.role) errors.role = "Role is required.";
-  if (form.role === "Operations" && !form.operationsLine) errors.operationsLine = "Select an Operations business line.";
+  if (form.role === "Operations" && !(form.operationsLines?.length || form.operationsLine)) errors.operationsLine = "Select at least one Operations business line.";
   if (form.role === "Advertiser" && !form.moduleAssignments.length) {
     errors.assignments = "Select at least one module.";
   }

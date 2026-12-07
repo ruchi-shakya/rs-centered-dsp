@@ -1786,7 +1786,7 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
     [phase1User],
   );
   const advertiserScopedSet = useMemo(() => new Set(advertiserScopedNames.map((name) => name.trim().toLowerCase())), [advertiserScopedNames]);
-  const isAdvertiserScopedContext = userRole === "Operations" ? Boolean(phase1User?.operationsLine) || advertiserScopedNames.length > 0 : ["Advertiser", "Agency"].includes(userRole) && advertiserScopedNames.length > 0;
+  const isAdvertiserScopedContext = userRole === "Operations" ? Boolean(phase1User?.operationsLine || phase1User?.operationsLines?.length) || advertiserScopedNames.length > 0 : ["Advertiser", "Agency"].includes(userRole) && advertiserScopedNames.length > 0;
   const publisherScopedNames = useMemo(
     () => (phase1User?.role === "Publisher / SSP / Exchange" ? phase1User.assignments.filter((name) => name.trim().length > 0) : []),
     [phase1User],
@@ -9231,7 +9231,7 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
               : selectedModule === "advertisers"
                   ? renderAdvertisers()
               : selectedModule === "demandAccounts"
-                  ? <DemandAccountsFrame operationsLine={phase1User?.role === "Operations" ? phase1User.operationsLine : undefined} assignments={phase1User?.assignments ?? []} />
+                  ? <DemandAccountsFrame operationsLine={phase1User?.role === "Operations" ? (phase1User.operationsLines ?? (phase1User.operationsLine ? [phase1User.operationsLine] : [])).join(",") : undefined} assignments={phase1User?.assignments ?? []} />
                   : selectedModule === "users"
                     ? renderUsersModule()
                   : selectedModule === "usersPhase1"

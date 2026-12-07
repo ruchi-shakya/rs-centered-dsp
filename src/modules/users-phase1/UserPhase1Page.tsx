@@ -165,14 +165,22 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
   const isAdvertiserRole = form.role === "Advertiser";
   const isOperationsRole = form.role === "Operations";
   const operationsAdvertisers = useMemo(() => {
-    if (!form.operationsLine) return [];
-    const matches = operationSamples.filter((sample) => sample.line === form.operationsLine).map((sample) => sample.name);
+    const lines = form.operationsLines ?? (form.operationsLine ? [form.operationsLine] : []);
+    if (!lines.length) return [];
+    const matches = operationSamples.filter((sample) => lines.includes(sample.line as "perf" | "web" | "brand")).map((sample) => sample.name);
     try {
       const stored = JSON.parse(window.localStorage.getItem("udsp-demand-accounts-v1") ?? "{}");
-      if (Array.isArray(stored.advertisers)) stored.advertisers.forEach((account: { n?: string; lines?: Record<string, { status?: string } | null> }) => { if (!account.n) return; const index = matches.indexOf(account.n); const active = account.lines?.[form.operationsLine!]?.status === "Active"; if (active && index < 0) matches.push(account.n); else if (!active && index >= 0) matches.splice(index, 1); });
+      if (Array.isArray(stored.advertisers)) stored.advertisers.forEach((account: { n?: string; lines?: Record<string, { status?: string } | null> }) => { if (!account.n) return; const index = matches.indexOf(account.n); const active = lines.some(line => account.lines?.[line]?.status === "Active"); if (active && index < 0) matches.push(account.n); else if (!active && index >= 0) matches.splice(index, 1); });
     } catch { return matches; }
     return matches;
-  }, [form.operationsLine]);
+  }, [form.operationsLine, form.operationsLines]);
+  useEffect(() => {
+    if (!isOperationsRole) return;
+    setForm(current => {
+      const assignments = current.assignments.filter(name => operationsAdvertisers.includes(name));
+      return assignments.length === current.assignments.length ? current : { ...current, assignments };
+    });
+  }, [isOperationsRole, operationsAdvertisers]);
   const isAgencyRole = form.role === "Agency";
   const isPublisherRole = form.role === "Publisher / SSP / Exchange";
   const showAdvertiserAssignment = isOperationsRole || isAdvertiserRole || isAgencyRole;
@@ -201,6 +209,7 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
       ...current,
       role,
       operationsLine: role === current.role ? current.operationsLine : undefined,
+      operationsLines: role === current.role ? current.operationsLines : [],
       moduleAssignments:
         role === current.role
           ? current.moduleAssignments
@@ -244,6 +253,7 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
                 phone: form.phone.trim(),
                 role: form.role as UserPhase1Role,
                 operationsLine: form.role === "Operations" ? form.operationsLine : undefined,
+                operationsLines: form.role === "Operations" ? form.operationsLines : undefined,
                 moduleAssignments: [...form.moduleAssignments],
                 assignments: normalizedAssignments,
               }
@@ -259,6 +269,7 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
           phone: form.phone.trim(),
           role: form.role as UserPhase1Role,
           operationsLine: form.role === "Operations" ? form.operationsLine : undefined,
+          operationsLines: form.role === "Operations" ? form.operationsLines : undefined,
           moduleAssignments: [...form.moduleAssignments],
           assignments: normalizedAssignments,
           created: new Date().toISOString().slice(0, 10),
@@ -320,10 +331,11 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
 
       <Card className="overflow-hidden rounded-[22px]">
         <div className="border-b border-slate-200 bg-slate-50 px-4 py-4">
-          <div className="grid grid-cols-[1.35fr,1.65fr,1.1fr,1.3fr,1.8fr,1fr,0.9fr,0.9fr] gap-4 text-[14px] font-semibold text-slate-600">
+          <div className="grid grid-cols-[1.35fr,1.65fr,1.1fr,1.3fr,1.3fr,1.8fr,1fr,0.9fr,0.9fr] gap-4 text-[14px] font-semibold text-slate-600">
             <div>User</div>
             <div>Email</div>
             <div>Role</div>
+            <div>Business line</div>
             <div>Module Assigned</div>
             <div>Assigned Advertiser / Publisher</div>
             <div>Created</div>
@@ -334,13 +346,14 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
         <div>
           {paginatedUsers.length ? (
             paginatedUsers.map((user) => (
-              <div key={user.id} className="grid grid-cols-[1.35fr,1.65fr,1.1fr,1.3fr,1.8fr,1fr,0.9fr,0.9fr] items-center gap-4 border-b border-slate-100 px-4 py-4 text-[14px] text-slate-700 last:border-b-0 hover:bg-slate-50/70">
+              <div key={user.id} className="grid grid-cols-[1.35fr,1.65fr,1.1fr,1.3fr,1.3fr,1.8fr,1fr,0.9fr,0.9fr] items-center gap-4 border-b border-slate-100 px-4 py-4 text-[14px] text-slate-700 last:border-b-0 hover:bg-slate-50/70">
                 <div>
                   <div className="font-semibold text-slate-900">{user.fullName}</div>
                   <div className="mt-1 text-[12px] text-slate-500">{user.phone}</div>
                 </div>
                 <div className="break-all text-slate-600">{user.email}</div>
                 <div className="font-medium text-slate-700">{user.role}</div>
+                <div className="text-slate-600">{user.role === "Operations" ? (user.operationsLines ?? (user.operationsLine ? [user.operationsLine] : [])).map(line => ({perf:"Performance",web:"Web",brand:"OpenRTB"})[line]).join(", ") || "—" : "—"}</div>
                 <div className="group relative min-w-0 text-slate-600">
                   <div className="truncate">{(user.moduleAssignments.join(", ") || "—").slice(0, 30)}{user.moduleAssignments.join(", ").length > 30 ? "..." : ""}</div>
                   {user.moduleAssignments.join(", ").length > 30 ? (
@@ -484,11 +497,8 @@ export default function UserPhase1Page({ advertiserOptions }: UserPhase1PageProp
 
                 {isOperationsRole ? (
                   <div className="rounded-2xl border border-slate-200 bg-slate-50/40 p-4">
-                    <label className="block text-[16px] font-semibold text-slate-900">Operations business line
-                      <select className="mt-3 w-full rounded-xl border border-slate-200 bg-white p-3 text-[14px] text-slate-700" value={form.operationsLine ?? ""} disabled={viewOnly} onChange={(event) => { const value = event.target.value as "perf" | "web" | "brand" | ""; setForm((current) => ({ ...current, operationsLine: value || undefined, assignments: [] })); setErrors((current) => ({ ...current, operationsLine: undefined, assignments: undefined })); }}>
-                        <option value="">Select Operations type</option><option value="perf">Performance Operations</option><option value="web">Web Operations</option><option value="brand">OpenRTB Operations</option>
-                      </select>
-                    </label>
+                    <div className="mb-3 text-[16px] font-semibold text-slate-900">Operations business line</div>
+                    <MultiSelectDropdown value={(form.operationsLines ?? (form.operationsLine ? [form.operationsLine] : [])).map(line => ({perf:"Performance",web:"Web",brand:"OpenRTB"})[line])} options={["Performance", "Web", "OpenRTB"]} onChange={(next) => { const lines=next.map(value => ({Performance:"perf",Web:"web",OpenRTB:"brand"} as const)[value as "Performance" | "Web" | "OpenRTB"]); setForm(current=>({...current,operationsLine:undefined,operationsLines:lines})); setErrors(current=>({...current,operationsLine:undefined,assignments:undefined})); }} placeholder="Select business lines" searchPlaceholder="Search business lines" emptyMessage="No matching business lines" disabled={viewOnly} />
                     {errors.operationsLine ? <div className="mt-2 text-[12px] text-red-600">{errors.operationsLine}</div> : null}
                   </div>
                 ) : null}

@@ -9,6 +9,7 @@ export type UserPhase1Row = {
   phone: string;
   role: UserPhase1Role;
   operationsLine?: OperationsLine;
+  operationsLines?: OperationsLine[];
   moduleAssignments: string[];
   assignments: string[];
   created: string;
@@ -21,6 +22,7 @@ export type UserPhase1Form = {
   phone: string;
   role: UserPhase1Role | "";
   operationsLine?: OperationsLine;
+  operationsLines?: OperationsLine[];
   moduleAssignments: string[];
   assignments: string[];
 };
