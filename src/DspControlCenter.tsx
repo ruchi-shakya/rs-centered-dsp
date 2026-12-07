@@ -1666,7 +1666,7 @@ type DspControlCenterProps = {
   currentUserEmail?: string;
 };
 
-function DemandAccountsFrame({ operationsLine, assignments }: { operationsLine?: string; assignments: string[] }) {
+function DemandAccountsFrame({ operationsLine, assignments, isOperations }: { operationsLine?: string; assignments: string[]; isOperations: boolean }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const frame = frameRef.current;
@@ -1689,6 +1689,7 @@ function DemandAccountsFrame({ operationsLine, assignments }: { operationsLine?:
     return () => { frame.removeEventListener("load", onLoad); observer?.disconnect(); };
   }, []);
   const params = new URLSearchParams();
+  if (isOperations) params.set("operationsUser", "1");
   if (operationsLine) { params.set("operationLine", operationsLine); params.set("assigned", assignments.join("|")); }
   return <iframe ref={frameRef} title="Demand Accounts" src={`${(import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL}demand-accounts/index.html?${params}`} className="block w-full border-0 bg-white" />;
 }
@@ -9232,7 +9233,7 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
               : selectedModule === "advertisers"
                   ? renderAdvertisers()
               : selectedModule === "demandAccounts"
-                  ? <DemandAccountsFrame operationsLine={phase1User?.role === "Operations" ? (phase1User.operationsLines ?? (phase1User.operationsLine ? [phase1User.operationsLine] : [])).join(",") : undefined} assignments={phase1User?.assignments ?? []} />
+                  ? <DemandAccountsFrame isOperations={userRole === "Operations"} operationsLine={phase1User?.role === "Operations" ? (phase1User.operationsLines ?? (phase1User.operationsLine ? [phase1User.operationsLine] : [])).join(",") : undefined} assignments={phase1User?.assignments ?? []} />
                   : selectedModule === "users"
                     ? renderUsersModule()
                   : selectedModule === "usersPhase1"

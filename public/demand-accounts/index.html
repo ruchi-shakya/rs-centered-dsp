@@ -2204,7 +2204,7 @@ function dlSwitch(cur){return`<div class="dl-sw" role="tablist"><button type="bu
 function dlPage(sup){
  const P0=UI.pm,scope=new URLSearchParams(location.search),forcedLine=scope.get('operationLine'),r=forcedLine?(forcedLine.includes(',')?'multi':({perf:'performance',web:'web',brand:'openrtb'}[forcedLine]||P0.role)):P0.role,q=(P0.q||'').toLowerCase();
  const seg=DL_SEG.some(x=>x[0]===P0.seg)?P0.seg:'all',st=['Active','Paused'].includes(P0.status)?P0.status:'',need=!!P0.need;
- const rolePick=`<label class="pmrole">View as <select data-pm="role"${forcedLine?' disabled':''}>${r==='multi'?'<option selected>Multiple Operations lines</option>':opts(PM_ROLES,r)}</select></label>`;
+ const rolePick=scope.get('operationsUser')==='1'?'':`<label class="pmrole">View as <select data-pm="role"${forcedLine?' disabled':''}>${r==='multi'?'<option selected>Multiple Operations lines</option>':opts(PM_ROLES,r)}</select></label>`;
  const counts={all:STATE.advertisers.length,agency:STATE.agencies.length};D_TYPES.forEach(t=>counts[t]=STATE.advertisers.filter(a=>a.type===t).length);
  const can_=can.create(r,sup?'supply':'demand');
  const btn=can_?`<button class="pri" data-a="pmCreate" data-i="${sup?'supply':seg==='agency'?'agency':'demand'}">${sup?'＋ Supply partner':seg==='agency'?'＋ Agency':'＋ Demand account'}</button>`:'';
