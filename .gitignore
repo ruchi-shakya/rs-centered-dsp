@@ -13,3 +13,9 @@ tailwind.config.d.ts
 .env*
 !.env.example
 .wrangler/
+
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
