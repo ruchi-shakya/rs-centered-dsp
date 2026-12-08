@@ -13,6 +13,7 @@ export type ModuleKey =
   | "reportingPhase1"
   | "createCustomReport"
   | "supplyPartners"
+  | "supplyCatalogue"
   | "accounting"
   | "accountingPhase1"
   | "users"
@@ -33,6 +34,7 @@ export const moduleLabels: Record<ModuleKey, string> = {
   reportingPhase1: "Reporting – Phase 1",
   createCustomReport: "Schedule Report",
   supplyPartners: "Inventory Partners",
+  supplyCatalogue: "Supply Catalogue",
   accounting: "Accounting",
   accountingPhase1: "Accounting – Phase 1",
   users: "Users & RBAC",
@@ -44,7 +46,7 @@ export const sidebarGroups: Array<{ label: string; keys: ModuleKey[] }> = [
   { label: "Partners", keys: ["advertisers", "demandAccounts"] },
   { label: "Planning", keys: ["insertionOrders", "campaigns"] },
   { label: "Assets", keys: ["creatives", "lists", "audiences"] },
-  { label: "Supply Partners", keys: ["supplyPartners"] },
+  { label: "Supply Partners", keys: ["supplyPartners", "supplyCatalogue"] },
   { label: "Analytics", keys: ["newReports", "reportingPhase1", "createCustomReport"] },
   { label: "Finance", keys: ["accounting", "accountingPhase1"] },
   { label: "Admin", keys: ["users", "usersPhase1"] },

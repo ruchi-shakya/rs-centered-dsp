@@ -1710,6 +1710,7 @@ const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
     "reportingPhase1",
     "createCustomReport",
     "supplyPartners",
+    "supplyCatalogue",
     "accounting",
     "accountingPhase1",
     "users",
@@ -1730,6 +1731,7 @@ const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
     "reportingPhase1",
     "createCustomReport",
     "supplyPartners",
+    "supplyCatalogue",
     "accounting",
     "accountingPhase1",
     "users",
@@ -1750,6 +1752,7 @@ const ROLE_VISIBLE_MODULES: Record<LoginAccessRole, ModuleKey[]> = {
     "reportingPhase1",
     "createCustomReport",
     "supplyPartners",
+    "supplyCatalogue",
     "accounting",
     "accountingPhase1",
     "users",
@@ -9250,6 +9253,8 @@ export default function DspControlCenter({ onLogout, currentUserRole, currentUse
                           ? <CreateCustomReportPage />
                       : selectedModule === "supplyPartners"
                         ? renderSupplyPartners()
+                      : selectedModule === "supplyCatalogue"
+                        ? <iframe title="Supply Catalogue" src={`${(import.meta as ImportMeta & { env: { BASE_URL: string } }).env.BASE_URL}supply-catalogue/index.html`} className="block w-full rounded-2xl border-0 bg-white" style={{height:"calc(100dvh - 100px)",minHeight:"420px"}} />
                       : selectedModule === "accounting"
                         ? renderAccounting()
                       : selectedModule === "accountingPhase1"

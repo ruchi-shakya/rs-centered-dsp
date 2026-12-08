@@ -30,6 +30,7 @@ const sidebarIcons: Record<ModuleKey, LucideIcon> = {
   reportingPhase1: LineChartIcon,
   createCustomReport: CalendarClock,
   supplyPartners: PlugZap,
+  supplyCatalogue: PlugZap,
   accounting: Wallet,
   accountingPhase1: Wallet,
   users: Users,
