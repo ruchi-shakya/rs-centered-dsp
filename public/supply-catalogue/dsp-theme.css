@@ -56,6 +56,18 @@ body { font-family: "IBM Plex Sans", Inter, "Segoe UI", system-ui, sans-serif; f
 .traffic-row output { text-align: right; color: #1d4ed8; font-size: 12px; font-weight: 600; }
 .traffic-track { overflow: hidden; height: 8px; background: #dbeafe; border-radius: 5px; }
 .traffic-track span { display: block; height: 100%; background: #2563eb; border-radius: inherit; transition: width .15s; }
+.source-enhanced .checks[hidden] { display: none; }
+.source-dropdown { margin-top: 4px; }
+.source-dropdown summary { cursor: pointer; list-style: none; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: white; color: #475569; font-size: 13px; }
+.source-dropdown summary::-webkit-details-marker { display: none; }
+.source-dropdown summary::after { content: '⌄'; float: right; color: #94a3b8; }
+.source-dropdown[open] summary { border-color: #60a5fa; box-shadow: 0 0 0 2px #eff6ff; }
+.source-dropdown-menu { margin-top: 6px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 12px; background: white; box-shadow: 0 8px 20px #0f172a0d; }
+.source-dropdown-options { max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.source-dropdown-options button,.content-picker-choices button { display: block; width: 100%; margin: 2px 0; border: 0; border-radius: 7px; background: white; color: #475569; text-align: left; padding: 8px 10px; font-size: 13px; font-weight: 400; }
+.source-dropdown-options button[aria-pressed="true"],.content-picker-choices button[aria-pressed="true"] { background: #eff6ff; color: #1d4ed8; }
+.source-dropdown-options button:hover,.content-picker-choices button:hover { background: #f1f5f9; }
+.source-dropdown-options button[hidden],.content-picker-choices button[hidden] { display: none; }
 @media(max-width:600px) { .traffic-row { grid-template-columns: minmax(80px,1fr) 75px 45px; } .traffic-track { grid-column: 1 / -1; grid-row: auto; } }
 .app { display: block; min-height: 0; }
 .app > nav { display: none; }

@@ -40,6 +40,7 @@ function enhanceSourceForm() {
     chips.className = 'content-selected';
     const refresh = () => {
       categoryInput.value = [...selected].join(' | ');
+      choices.querySelectorAll('button[data-category]').forEach(option => option.setAttribute('aria-pressed', String(selected.has(option.dataset.category))));
       summary.textContent = selected.size ? `${selected.size} selected` : 'Select content categories';
       chips.replaceChildren();
       selected.forEach(name => {
@@ -61,16 +62,15 @@ function enhanceSourceForm() {
       if (!form.isConnected) return;
       const options = [...selected, ...categories.map(category => category.path || category.name)];
       [...new Set(options)].forEach(name => {
-        const option = document.createElement('label');
-        const input = document.createElement('input');
-        input.type = 'checkbox'; input.value = name; input.checked = selected.has(name);
-        input.onchange = () => { input.checked ? selected.add(name) : selected.delete(name); refresh(); };
-        option.append(input, document.createTextNode(name));
+        const option = document.createElement('button');
+        option.type = 'button'; option.textContent = name; option.dataset.category = name;
+        option.setAttribute('aria-pressed', String(selected.has(name)));
+        option.onclick = () => { selected.has(name) ? selected.delete(name) : selected.add(name); refresh(); };
         choices.append(option);
       });
       if (!categories.length) note.textContent = 'Category list could not load. Existing selections are preserved; reopen to retry.';
     });
-    search.oninput = () => { choices.querySelectorAll('label').forEach(option => { option.hidden = !option.textContent.toLowerCase().includes(search.value.toLowerCase()); }); };
+    search.oninput = () => { choices.querySelectorAll('button').forEach(option => { option.hidden = !option.textContent.toLowerCase().includes(search.value.toLowerCase()); }); };
     document.addEventListener('click', event => { if (details.isConnected && !details.contains(event.target)) details.open = false; }, { signal: sourceFormEvents(form).signal });
   }
   const geography = form.querySelector('[data-pane="geo"]');
@@ -112,6 +112,46 @@ function enhanceSourceForm() {
     geography.addEventListener('change', event => { if (event.target.name === 'geo') rebuild(); });
     rebuild();
   }
+  form.querySelectorAll('.fset').forEach(fieldset => enhanceMultiDropdown(fieldset, form));
+}
+
+function enhanceMultiDropdown(fieldset, form) {
+  const controls = fieldset.querySelector('.checks');
+  if (!controls) return;
+  controls.hidden = true;
+  const title = fieldset.querySelector('legend').textContent.replace('●', '').trim();
+  const details = document.createElement('details'); details.className = 'source-dropdown';
+  const summary = document.createElement('summary');
+  const search = document.createElement('input'); search.type = 'search'; search.placeholder = `Search ${title.toLowerCase()}`; search.setAttribute('aria-label', search.placeholder);
+  const menu = document.createElement('div'); menu.className = 'source-dropdown-menu';
+  const options = document.createElement('div'); options.className = 'source-dropdown-options';
+  const chips = document.createElement('div'); chips.className = 'content-selected';
+  menu.append(search, options); details.append(summary, menu); controls.after(details, chips);
+  const refresh = () => {
+    options.replaceChildren(); chips.replaceChildren();
+    const inputs = [...controls.querySelectorAll('input[type="checkbox"]')];
+    const checked = inputs.filter(input => input.checked);
+    summary.textContent = checked.length ? `${checked.length} selected` : `Select ${title.toLowerCase()}`;
+    inputs.forEach(input => {
+      const text = input.closest('label').textContent.trim();
+      const option = document.createElement('button'); option.type = 'button'; option.textContent = text;
+      option.setAttribute('aria-pressed', String(input.checked));
+      option.hidden = !text.toLowerCase().includes(search.value.toLowerCase());
+      option.onclick = () => { input.checked = !input.checked; input.dispatchEvent(new Event('change', {bubbles:true})); refresh(); };
+      options.append(option);
+      if (input.checked) {
+        const chip = document.createElement('button'); chip.type = 'button'; chip.textContent = `${text} ×`; chip.setAttribute('aria-label', `Remove ${text}`);
+        chip.onclick = () => { input.checked = false; input.dispatchEvent(new Event('change', {bubbles:true})); refresh(); }; chips.append(chip);
+      }
+    });
+  };
+  search.oninput = refresh;
+  details.addEventListener('toggle', () => { if (details.open) form.querySelectorAll('.source-dropdown, .content-picker').forEach(other => { if (other !== details) other.open = false; }); });
+  const events = sourceFormEvents(form);
+  document.addEventListener('click', event => { if (!details.contains(event.target)) details.open = false; }, {signal:events.signal});
+  const observer = new MutationObserver(refresh); observer.observe(controls, {childList:true,subtree:true});
+  events.signal.addEventListener('abort', () => observer.disconnect());
+  refresh();
 }
 
 function sourceFormEvents(form) {
