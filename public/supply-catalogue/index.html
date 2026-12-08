@@ -1102,7 +1102,7 @@ const paramRow=(c)=>`<div class="row prow"><input name="cp_n" placeholder="Param
 function sourceForm(id){
  const s=id?src(id):upgradeSource(S('new','','Exchange',{biz:['perf'],status:'Onboarding',partner:''}));
  const r=x=>+(x*100).toFixed(3);
- const T=[['id','Profile and Commercial'],['inv','Inventory'],['geo','Geography and device'],['tech','Integration'],['aud','Audience and privacy'],['qual','Quality and transparency'],['meas','Measurement'],['vol','Volume, price, quality'],['rate','Funnel rates'],['own','Your own parameters']];
+ const T=[['id','Profile and Commercial'],['inv','Inventory'],['geo','Geography and Device'],['tech','Integration'],['aud','Audience and privacy'],['qual','Quality and transparency'],['meas','Measurement'],['vol','Volume, price, quality'],['rate','Funnel rates'],['own','Your own parameters']];
  const pane=(k,h)=>`<section class="pane" data-pane="${k}"${k==='id'?'':' hidden'}><h3>${T.find(t=>t[0]===k)[1]}</h3>${h}</section>`;
  const panes=[
   pane('id',`<div class="source-group"><h4>Profile</h4><div class="form">${fi('n','Supply name *',s.n)}${pmPartnerInput(s.partner)}${fs('type','Source type '+used,OPT.types,s.type)}${fs('status','Status '+used,OPT.status,s.status)}${fi('owner','Account Manager *',s.owner,'text')}${fi('manager','Partner contact role',s.manager)}${fi('businessEmail','Business Email *',s.businessEmail||'','email')}${fi('technicalEmail','Technical Contact Email',s.technicalEmail||'','email')}</div></div><div class="source-group"><h4>Commercial</h4><div class="form">${fs('billing','Billing model',OPT.billing,s.billing)}${fs('currency','Billing currency',OPT.currency,s.currency)}${fs('payment','Payment terms',OPT.payment,s.payment)}${fs('reconciliationWindow','Reconciliation Window',[['','Select reconciliation window'],['30','T+30 days'],['45','T+45 days'],['60','T+60 days'],['custom','Custom']],s.reconciliationWindow||'')}${fi('reconciliationDays','Custom reconciliation days',s.reconciliationDays||'','number')}${fi('contract','Contract end date',s.contract,'date')}</div></div><div class="source-business"><h4>Business lines served ${used}</h4><p>Select the business lines this supply supports.</p>${fm('biz','Available business lines',ALL3.map(b=>[b,BIZ[b].n]),s.biz)}</div><label>Notes<textarea name="notes" style="min-height:60px">${esc(s.notes)}</textarea></label>`),
@@ -1129,7 +1129,7 @@ function sourceForm(id){
   PCT_F.concat([['idAvail'],['consent']]).forEach(([k])=>n[k]=clamp((+fd.get(k)||0)/100,0,1));n.vol=clamp(n.vol,.03,.6);n.win=clamp(n.win,.01,.9);
   RATE_F.forEach(([g,l])=>l.forEach(([k,lab,p])=>n.r[k]=p?clamp((+fd.get('r_'+k)||0)/100,0,1):Math.max(0,+fd.get('r_'+k)||0)));
   ['biz','envs','formats','deals','adSizes','positions','durations','vert','idTypes','consentFw','vendors','certs','mmp'].forEach(k=>n[k]=all(k));if(!n.vert.length)n.vert=['general'];
-  const share=(old,keys,pre)=>{const o={};keys.forEach(k=>{const typed=pre?+fd.get(pre+k):0;o[k]=typed>0?typed/100:old[k]||1/keys.length;});const t=Object.values(o).reduce((a,b)=>a+b,0);keys.forEach(k=>o[k]/=t);return o;};
+  const share=(old,keys,pre)=>{const o={};keys.forEach(k=>{const raw=pre?fd.get(pre+k):null;const typed=raw!==null&&String(raw).trim()!==''?Number(raw):NaN;o[k]=Number.isFinite(typed)&&typed>=0?typed/100:old[k]??1/keys.length;});const t=Object.values(o).reduce((a,b)=>a+b,0);keys.forEach(k=>o[k]=t>0?o[k]/t:1/keys.length);return o;};
   n.os=share(n.os&&id?n.os:{},all('oss'));n.geos=share(id?n.geos:{},all('geo'),'gs_');
   const flags=all('flags');CAPS.forEach(([k])=>{if(typeof n[k]!=='object')n[k]=flags.includes(k);});n.caps=flags;
   const pn=all('cp_n'),pv=all('cp_v'),pu=all('cp_u'),pgp=all('cp_g');n.custom=pn.map((x,i)=>({n:x.trim(),v:pv[i],u:pu[i],g:pgp[i]})).filter(x=>x.n);
@@ -2350,4 +2350,4 @@ const _pmManage=pmManage;pmManage=function(id,tab){UI.pm.curId=id;return _pmMana
 
 addEventListener('hashchange',()=>{close();if(B)closeEditor();render();});
 load();if(!/^#(catalog|supply-.*)$/.test(location.hash))location.hash='catalog';render();
-</script></body></html>
+</script><script src="form-enhancements.js"></script></body></html>
